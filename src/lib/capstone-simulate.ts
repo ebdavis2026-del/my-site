@@ -17,54 +17,38 @@ import {
 } from "@/lib/capstone-helpers";
 
 /**
- * One full run of the recipe. Returns each option's result for that run
- * (cars fixed next quarter, revenue, etc.).
+ * One staffing quarter: draw each shop average once, then each working day
+ * add the pair that matches Patrick at Shop 1 or at Shop 2.
  */
 export function simulateRun(
   probe: CapstoneProbe,
   rand: () => number
 ): Record<string, number> {
-  const period = Number(probe.scenario.params.periodLength);
-  if (!Number.isFinite(period) || period <= 0) {
+  const days = Number(probe.scenario.params.periodLength);
+  if (!Number.isFinite(days) || days <= 0) {
     throw new Error("scenario.params.periodLength must be a positive number");
   }
 
-  // "once" nodes: drawn once per run (shop averages, etc.).
-  const once: Record<string, number> = {};
-  for (const n of probe.dag.nodes) {
-    if (n.repeat !== "once" || !n.draw) continue;
-    once[n.id] = draw(probe, rand, n.id);
+  // Each shop's average, with and without Patrick: drawn once per quarter.
+  const avg1With = draw(probe, rand, "avg-shop-1-with");
+  const avg1Without = draw(probe, rand, "avg-shop-1-without");
+  const avg2With = draw(probe, rand, "avg-shop-2-with");
+  const avg2Without = draw(probe, rand, "avg-shop-2-without");
+
+  // Every working day: if Patrick is at Shop 1, Shop 1 has him and Shop 2
+  // does not, and the other way around.
+  let total1 = 0;
+  let total2 = 0;
+  for (let d = 0; d < days; d++) {
+    total1 +=
+      draw(probe, rand, "cars-shop-1-with", avg1With) +
+      draw(probe, rand, "cars-shop-2-without", avg2Without);
+    total2 +=
+      draw(probe, rand, "cars-shop-2-with", avg2With) +
+      draw(probe, rand, "cars-shop-1-without", avg1Without);
   }
 
-  // "daily" / "weekly" nodes: drawn every step; sum them for the period.
-  // Example: draw(probe, rand, "cars-shop-1-with", avg1With)
-  const stepTotals: Record<string, number> = {};
-  for (const n of probe.dag.nodes) {
-    if (n.repeat === "daily" || n.repeat === "weekly") stepTotals[n.id] = 0;
-  }
-
-  for (let t = 0; t < period; t++) {
-    for (const n of probe.dag.nodes) {
-      if ((n.repeat !== "daily" && n.repeat !== "weekly") || !n.draw) continue;
-      const center =
-        typeof n.draw.mean === "string" ? once[n.draw.mean] : undefined;
-      stepTotals[n.id] += draw(probe, rand, n.id, center);
-    }
-  }
-
-  // "result" nodes: sum of the step totals that feed them (via DAG edges).
-  const byOption: Record<string, number> = {};
-  for (const n of probe.dag.nodes) {
-    if (n.repeat !== "result" || !n.option) continue;
-    const parents = probe.dag.edges
-      .filter(([, to]) => to === n.id)
-      .map(([from]) => from);
-    byOption[n.option] = parents.reduce(
-      (sum, id) => sum + (stepTotals[id] ?? once[id] ?? 0),
-      0
-    );
-  }
-  return byOption;
+  return { "shop-1": total1, "shop-2": total2 };
 }
 
 /** Run the recipe many times and apply the decision rule. */
