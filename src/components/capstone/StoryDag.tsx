@@ -31,7 +31,7 @@ export function StoryDag() {
     },
     {
       id: "shop1",
-      label: "Repair\nShop 1",
+      label: "Shop 1",
       x: 300,
       y: 70,
       kind: "chance",

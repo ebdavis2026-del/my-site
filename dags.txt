@@ -861,3 +861,29 @@ dag {
 5 -> 6
 6 -> 7
 }
+
+# --------------------------------------------------
+# Capstone staffing recipe (Patrick / Shop 1 / Shop 2)
+# Paste into https://dagitty.net/dags.html
+# Also listed on /capstone and /capstone/patrick-shops-dag.html
+# --------------------------------------------------
+dag {
+"Shop 1 avg Patrick there" [pos="-2.200,-1.600"]
+"Shop 1 avg Patrick away" [pos="-0.400,-1.600"]
+"Shop 2 avg Patrick there" [pos="1.400,-1.600"]
+"Shop 2 avg Patrick away" [pos="3.200,-1.600"]
+"Shop 1 day Patrick there" [pos="-2.200,-0.200"]
+"Shop 1 day Patrick away" [pos="-0.400,-0.200"]
+"Shop 2 day Patrick there" [pos="1.400,-0.200"]
+"Shop 2 day Patrick away" [pos="3.200,-0.200"]
+"Shop 1" [outcome,pos="-1.300,1.400"]
+"Shop 2" [outcome,pos="2.300,1.400"]
+"Shop 1 avg Patrick there" -> "Shop 1 day Patrick there"
+"Shop 1 avg Patrick away" -> "Shop 1 day Patrick away"
+"Shop 2 avg Patrick there" -> "Shop 2 day Patrick there"
+"Shop 2 avg Patrick away" -> "Shop 2 day Patrick away"
+"Shop 1 day Patrick there" -> "Shop 1"
+"Shop 2 day Patrick away" -> "Shop 1"
+"Shop 2 day Patrick there" -> "Shop 2"
+"Shop 1 day Patrick away" -> "Shop 2"
+}

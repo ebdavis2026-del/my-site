@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Patrick shops recipe — DAGitty model</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background: #f8fafc;
+        color: #0f172a;
+        line-height: 1.45;
+      }
+      main {
+        max-width: 54rem;
+        margin: 0 auto;
+        padding: 1.5rem 1.25rem 2.5rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0 0 0.5rem;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 1.5rem 0 0.5rem;
+      }
+      p {
+        margin: 0.5rem 0 1rem;
+        color: #334155;
+      }
+      a.button {
+        display: inline-block;
+        margin: 0.25rem 0.5rem 1rem 0;
+        padding: 0.55rem 0.9rem;
+        background: #0f766e;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 6px;
+        font-family: system-ui, sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      a.button.secondary {
+        background: #1d4ed8;
+      }
+      pre {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 0.8rem;
+        line-height: 1.35;
+      }
+      .hint {
+        font-size: 0.9rem;
+        color: #64748b;
+      }
+      .labels {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin: 0.75rem 0 1.25rem;
+      }
+      .labels ol {
+        margin: 0;
+        padding-left: 1.25rem;
+      }
+      .labels li {
+        margin: 0.45rem 0;
+        color: #0f172a;
+      }
+      .labels strong {
+        color: #0f766e;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Recipe DAG — Shop 1, Shop 2, Patrick there / away</h1>
+      <p>
+        Each DAGitty box uses a short sentence so a reader can tell which shop
+        and whether Patrick is there. Paste the model into
+        <a href="https://dagitty.net/dags.html" target="_blank" rel="noreferrer"
+          >dagitty.net/dags.html</a
+        >
+        (Model code → paste → Update).
+      </p>
+      <p>
+        <a
+          class="button"
+          href="https://dagitty.net/dags.html"
+          target="_blank"
+          rel="noreferrer"
+          >Open DAGitty</a
+        >
+        <a class="button secondary" href="/capstone#dagitty"
+          >Back to /capstone report</a
+        >
+      </p>
+
+      <h2>Short sentence labels (what each box means)</h2>
+      <div class="labels">
+        <ol>
+          <li>
+            <strong>Shop 1 usually fixes more when Patrick is there.</strong>
+            Shop 1's average cars per day with Patrick there.
+          </li>
+          <li>
+            <strong>Shop 1 usually fixes fewer when Patrick is away.</strong>
+            Shop 1's average cars per day without Patrick.
+          </li>
+          <li>
+            <strong>Shop 2 usually fixes more when Patrick is there.</strong>
+            Shop 2's average cars per day with Patrick there.
+          </li>
+          <li>
+            <strong>Shop 2 usually fixes fewer when Patrick is away.</strong>
+            Shop 2's average cars per day without Patrick.
+          </li>
+          <li>
+            <strong>Shop 1's cars that day with Patrick there.</strong>
+            One working day at Shop 1 when he is present.
+          </li>
+          <li>
+            <strong>Shop 1's cars that day with Patrick away.</strong>
+            One working day at Shop 1 when he is not present.
+          </li>
+          <li>
+            <strong>Shop 2's cars that day with Patrick there.</strong>
+            One working day at Shop 2 when he is present.
+          </li>
+          <li>
+            <strong>Shop 2's cars that day with Patrick away.</strong>
+            One working day at Shop 2 when he is not present.
+          </li>
+          <li>
+            <strong>Quarter total if Patrick works at Shop 1.</strong>
+            Both shops' cars for the quarter when he stays at Shop 1.
+          </li>
+          <li>
+            <strong>Quarter total if Patrick works at Shop 2.</strong>
+            Both shops' cars for the quarter when he stays at Shop 2.
+          </li>
+        </ol>
+      </div>
+
+      <h2>DAGitty model code (copy this whole block)</h2>
+      <pre id="model">dag {
+"Shop 1 usually fixes more when Patrick is there." [pos="-2.600,-1.800"]
+"Shop 1 usually fixes fewer when Patrick is away." [pos="-0.200,-1.800"]
+"Shop 2 usually fixes more when Patrick is there." [pos="2.200,-1.800"]
+"Shop 2 usually fixes fewer when Patrick is away." [pos="4.600,-1.800"]
+"Shop 1's cars that day with Patrick there." [pos="-2.600,-0.200"]
+"Shop 1's cars that day with Patrick away." [pos="-0.200,-0.200"]
+"Shop 2's cars that day with Patrick there." [pos="2.200,-0.200"]
+"Shop 2's cars that day with Patrick away." [pos="4.600,-0.200"]
+"Quarter total if Patrick works at Shop 1." [outcome,pos="-1.400,1.600"]
+"Quarter total if Patrick works at Shop 2." [outcome,pos="3.400,1.600"]
+"Shop 1 usually fixes more when Patrick is there." -> "Shop 1's cars that day with Patrick there."
+"Shop 1 usually fixes fewer when Patrick is away." -> "Shop 1's cars that day with Patrick away."
+"Shop 2 usually fixes more when Patrick is there." -> "Shop 2's cars that day with Patrick there."
+"Shop 2 usually fixes fewer when Patrick is away." -> "Shop 2's cars that day with Patrick away."
+"Shop 1's cars that day with Patrick there." -> "Quarter total if Patrick works at Shop 1."
+"Shop 2's cars that day with Patrick away." -> "Quarter total if Patrick works at Shop 1."
+"Shop 2's cars that day with Patrick there." -> "Quarter total if Patrick works at Shop 2."
+"Shop 1's cars that day with Patrick away." -> "Quarter total if Patrick works at Shop 2."
+}</pre>
+
+      <p class="hint">
+        Tip: select the whole <code>dag &#123; … &#125;</code> block, copy, paste into
+        DAGitty’s model code box, then click Update. Do not paste into the
+        terminal.
+      </p>
+    </main>
+  </body>
+</html>
