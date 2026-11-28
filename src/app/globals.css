@@ -50,9 +50,15 @@ body {
 .on-photo,
 .readable-panel,
 .about-shade,
+.floral-shade,
+.floral-shade-light,
+.floral-shade-grey,
 .on-photo :is(h1, h2, h3, p, a, span, figcaption),
 .readable-panel :is(h1, h2, h3, p, a, span, figcaption),
-.about-shade :is(h1, h2, h3, p, a, span, figcaption) {
+.about-shade :is(h1, h2, h3, p, a, span, figcaption),
+.floral-shade :is(h1, h2, h3, p, a, span, figcaption, li, th, td),
+.floral-shade-light :is(h1, h2, h3, p, a, span, figcaption, li, th, td),
+.floral-shade-grey :is(h1, h2, h3, p, a, span, figcaption, li, th, td) {
   color: #0b2545;
   font-weight: 600;
   text-shadow: none;
@@ -68,6 +74,222 @@ body {
   background-color: rgba(145, 178, 208, 0.7);
   border-radius: 1rem;
   padding: 1.25rem 1.5rem;
+}
+
+/* Soft floral wash: readable text, buildings still show through. */
+.floral-shade {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 236, 244, 0.58),
+    rgba(240, 232, 250, 0.5),
+    rgba(255, 246, 236, 0.54)
+  );
+  border-radius: 1.25rem;
+  backdrop-filter: blur(2px);
+}
+
+/* Preferred pink, a bit more see-through so buildings stay clear. */
+.floral-shade-light {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 246, 250, 0.58),
+    rgba(255, 238, 245, 0.5),
+    rgba(255, 249, 244, 0.52)
+  );
+  border-radius: 1.25rem;
+  backdrop-filter: blur(1.75px);
+  font-weight: 700;
+}
+
+.floral-shade-light :is(h1, h2, h3, p, a, span, figcaption, li, th, td, label) {
+  font-weight: 700;
+}
+
+.floral-shade-light :is(h1, h2, h3) {
+  font-weight: 800;
+}
+
+/* Trial: soft grey wash. */
+.floral-shade-grey {
+  background: linear-gradient(
+    165deg,
+    rgba(245, 246, 248, 0.72),
+    rgba(232, 235, 240, 0.65),
+    rgba(242, 243, 245, 0.68)
+  );
+  border-radius: 1.25rem;
+  backdrop-filter: blur(2.25px);
+}
+
+.floral-shade .text-muted,
+.floral-shade-light .text-muted,
+.floral-shade-grey .text-muted,
+.floral-shade :is(p, span, li, a).text-muted,
+.floral-shade-light :is(p, span, li, a).text-muted,
+.floral-shade-grey :is(p, span, li, a).text-muted {
+  color: #2a3544;
+}
+
+/* One shared chart surface so cards + plot areas match. */
+:root {
+  --capstone-chart-bg: #f6f4ef;
+}
+
+.capstone-chart {
+  background-color: var(--capstone-chart-bg);
+  border: 3px solid #0a0a0a;
+}
+
+.capstone-chart-legend {
+  background-color: var(--capstone-chart-bg);
+  border: 2px solid #0a0a0a;
+}
+
+/* Recommended pick: soft mint wash — lively but faint. */
+.capstone-recommended {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(236, 253, 245, 0.92),
+    rgba(209, 250, 229, 0.55),
+    rgba(167, 243, 208, 0.35)
+  );
+  border: 3px solid #0a0a0a;
+  box-shadow: 0 6px 18px -10px rgba(16, 185, 129, 0.35);
+}
+
+.capstone-recommended__label {
+  color: #047857;
+  letter-spacing: 0.14em;
+}
+
+.capstone-recommended__value {
+  color: #065f46;
+}
+
+.capstone-recommended__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  background: rgba(167, 243, 208, 0.45);
+  color: #047857;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.capstone-recommended__chip::before {
+  display: none;
+}
+
+/* Bright gold sparkle — unique mark for the recommended pick. */
+.capstone-sparkle {
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.55))
+    drop-shadow(0 0 10px rgba(245, 158, 11, 0.35));
+}
+
+.capstone-sparkle[data-phase="spark"] {
+  animation: capstone-sparkle-burst 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+
+.capstone-sparkle[data-phase="spark"] .capstone-sparkle__core {
+  animation: capstone-sparkle-twinkle 0.9s ease-out forwards;
+}
+
+.capstone-sparkle[data-phase="spark"] .capstone-sparkle__dot {
+  animation: capstone-sparkle-dots 0.9s ease-out forwards;
+}
+
+.capstone-sparkle[data-phase="lit"] {
+  filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.45))
+    drop-shadow(0 0 8px rgba(245, 158, 11, 0.25));
+}
+
+@keyframes capstone-sparkle-burst {
+  0% {
+    transform: scale(0.35) rotate(-25deg);
+    opacity: 0.4;
+    filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.3));
+  }
+  45% {
+    transform: scale(1.35) rotate(12deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.95))
+      drop-shadow(0 0 16px rgba(251, 191, 36, 0.7));
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.45))
+      drop-shadow(0 0 8px rgba(245, 158, 11, 0.25));
+  }
+}
+
+@keyframes capstone-sparkle-twinkle {
+  0%,
+  100% {
+    fill: #fbbf24;
+  }
+  40% {
+    fill: #fde68a;
+  }
+  70% {
+    fill: #f59e0b;
+  }
+}
+
+@keyframes capstone-sparkle-dots {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capstone-sparkle[data-phase="spark"],
+  .capstone-sparkle[data-phase="spark"] .capstone-sparkle__core,
+  .capstone-sparkle[data-phase="spark"] .capstone-sparkle__dot {
+    animation: none;
+  }
+}
+
+/* Corner badge behind the sparkle icon. */
+.capstone-recommended__swivel {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.55rem;
+  z-index: 2;
+  width: 1.85rem;
+  height: 1.85rem;
+  pointer-events: none;
+}
+
+.capstone-recommended__swivel-orbit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  background: radial-gradient(
+    circle at 40% 35%,
+    rgba(255, 251, 235, 0.98),
+    rgba(253, 230, 138, 0.55) 55%,
+    rgba(251, 191, 36, 0.28)
+  );
+  box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.4),
+    0 4px 14px -4px rgba(245, 158, 11, 0.55);
 }
 
 .hue-line {

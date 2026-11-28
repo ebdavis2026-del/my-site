@@ -1,17 +1,30 @@
+import {
+  ChartResultHeader,
+  ChartWithLegend,
+} from "@/components/capstone/ChartResultBanner";
+import type { CapstoneAnswer, CapstoneProbe } from "@/lib/capstone-helpers";
+
+const FLUO = "#39ff14";
+const ARROW = "#475569";
+
 /**
- * Influence-diagram style:
- *   square  = decision (one shop per day — exclusive)
- *   circle  = chance / process
- *
- * Owner Makes Appearance → Repair Shop 1 → Cars Repaired Daily At Shop 1 ─┐
- * Owner Makes Appearance → Repair Shop 2 → Cars Repaired Daily At Shop 2 ─┤
- *                                                                      └→ Quota Met → Quarterly Project Met → Revenue Goals Met
+ * Causal story for Patrick's staffing choice.
+ * Numbered short names in nodes; full plain sentences listed under.
+ * Fluorescent green outline marks the recommended path (same idea as the recipe DAG).
  */
-export function StoryDag() {
+export function StoryDag({
+  probe,
+  answer,
+}: {
+  probe: CapstoneProbe;
+  answer: CapstoneAnswer;
+}) {
   type Kind = "decision" | "chance" | "outcome";
   type Node = {
     id: string;
-    label: string;
+    num: number;
+    short: string;
+    plain: string;
     x: number;
     y: number;
     kind: Kind;
@@ -21,93 +34,146 @@ export function StoryDag() {
 
   const nodes: Node[] = [
     {
-      id: "appearance",
-      label: "Owner Makes\nAppearance",
-      x: 100,
-      y: 170,
+      id: "choice",
+      num: 1,
+      short: "One shop / day",
+      plain: "Patrick works at only one shop each day (exclusive choice).",
+      x: 90,
+      y: 160,
       kind: "decision",
-      hw: 78,
+      hw: 68,
       hh: 40,
     },
     {
-      id: "shop1",
-      label: "Shop 1",
-      x: 300,
+      id: "opt1",
+      num: 2,
+      short: "Choose Shop 1",
+      plain: "Choosing Shop 1 means Patrick works at Shop 1 that day.",
+      x: 255,
       y: 70,
       kind: "chance",
-      hw: 46,
-      hh: 46,
+      hw: 48,
+      hh: 40,
     },
     {
-      id: "shop2",
-      label: "Repair\nShop 2",
-      x: 300,
-      y: 270,
+      id: "opt2",
+      num: 3,
+      short: "Choose Shop 2",
+      plain: "Choosing Shop 2 means Patrick works at Shop 2 that day.",
+      x: 255,
+      y: 250,
       kind: "chance",
-      hw: 46,
-      hh: 46,
+      hw: 48,
+      hh: 40,
     },
     {
-      id: "cars1",
-      label: "Cars Repaired\nDaily At\nShop 1",
-      x: 500,
-      y: 70,
+      id: "s1with",
+      num: 4,
+      short: "Shop 1 with him",
+      plain: "Shop 1 fixes cars that day with Patrick there.",
+      x: 420,
+      y: 40,
       kind: "chance",
-      hw: 54,
-      hh: 54,
+      hw: 50,
+      hh: 40,
     },
     {
-      id: "cars2",
-      label: "Cars Repaired\nDaily At\nShop 2",
-      x: 500,
-      y: 270,
+      id: "s2without",
+      num: 5,
+      short: "Shop 2 without",
+      plain: "Shop 2 still fixes cars that day without Patrick.",
+      x: 420,
+      y: 110,
       kind: "chance",
-      hw: 54,
-      hh: 54,
+      hw: 50,
+      hh: 40,
+    },
+    {
+      id: "s2with",
+      num: 6,
+      short: "Shop 2 with him",
+      plain: "Shop 2 fixes cars that day with Patrick there.",
+      x: 420,
+      y: 220,
+      kind: "chance",
+      hw: 50,
+      hh: 40,
+    },
+    {
+      id: "s1without",
+      num: 7,
+      short: "Shop 1 without",
+      plain: "Shop 1 still fixes cars that day without Patrick.",
+      x: 420,
+      y: 290,
+      kind: "chance",
+      hw: 50,
+      hh: 40,
+    },
+    {
+      id: "cars",
+      num: 8,
+      short: "Cars that day",
+      plain: "Cars fixed that day from both shops add together.",
+      x: 620,
+      y: 160,
+      kind: "chance",
+      hw: 52,
+      hh: 40,
+    },
+    {
+      id: "quarter",
+      num: 9,
+      short: "Quarter total",
+      plain: "Daily totals add up over the 60-day quarter.",
+      x: 790,
+      y: 160,
+      kind: "chance",
+      hw: 50,
+      hh: 40,
     },
     {
       id: "quota",
-      label: "Quota Met",
-      x: 680,
-      y: 170,
-      kind: "chance",
-      hw: 44,
-      hh: 44,
-    },
-    {
-      id: "projection",
-      label: "Quarterly\nProject Met",
-      x: 840,
-      y: 170,
-      kind: "chance",
-      hw: 48,
-      hh: 48,
-    },
-    {
-      id: "revenue",
-      label: "Revenue\nGoals Met",
-      x: 1010,
-      y: 170,
+      num: 10,
+      short: "≥ 3,660?",
+      plain: "Does the quarter total reach at least 3,660 cars fixed?",
+      x: 955,
+      y: 160,
       kind: "outcome",
-      hw: 50,
-      hh: 50,
+      hw: 48,
+      hh: 40,
     },
   ];
 
   const edges: [string, string][] = [
-    ["appearance", "shop1"],
-    ["appearance", "shop2"],
-    ["shop1", "cars1"],
-    ["shop2", "cars2"],
-    ["cars1", "quota"],
-    ["cars2", "quota"],
-    ["quota", "projection"],
-    ["projection", "revenue"],
+    ["choice", "opt1"],
+    ["choice", "opt2"],
+    ["opt1", "s1with"],
+    ["opt1", "s2without"],
+    ["opt2", "s2with"],
+    ["opt2", "s1without"],
+    ["s1with", "cars"],
+    ["s2without", "cars"],
+    ["s2with", "cars"],
+    ["s1without", "cars"],
+    ["cars", "quarter"],
+    ["quarter", "quota"],
   ];
 
+  const recommendShop1 = answer.action !== "shop-2";
+  const recommendedPath = new Set(
+    recommendShop1
+      ? ["choice", "opt1", "s1with", "s2without", "cars", "quarter", "quota"]
+      : ["choice", "opt2", "s2with", "s1without", "cars", "quarter", "quota"]
+  );
+
+  const choiceLabel =
+    probe.candidates.find((c) => c.id === answer.action)?.label ??
+    answer.action;
+
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  const w = 1120;
-  const h = 360;
+  const w = 1040;
+  const h = 340;
 
   const fill = (kind: Kind) =>
     kind === "decision" ? "#fef9c3" : kind === "outcome" ? "#e0e7ff" : "#e0f2fe";
@@ -127,109 +193,239 @@ export function StoryDag() {
     return { x: n.x + (dx / len) * n.hw, y: n.y + (dy / len) * n.hw };
   }
 
+  function boxLines(n: Node): string[] {
+    const head = `${n.num}. ${n.short}`;
+    if (head.length <= 16) return [head];
+    const words = head.split(" ");
+    const mid = Math.ceil(words.length / 2);
+    return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+  }
+
+  const pathNums = nodes
+    .filter((n) => recommendedPath.has(n.id))
+    .map((n) => n.num)
+    .sort((a, b) => a - b);
+
   return (
-    <div className="mt-3 overflow-x-auto rounded-lg border border-[#e2e8f0] bg-white p-4 shadow-sm">
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        width="100%"
-        role="img"
-        aria-label="Owner Makes Appearance leads to Repair Shop 1 or Repair Shop 2, each with Cars Repaired Daily At that shop, both feeding Quota Met, Quarterly Project Met, then Revenue Goals Met. One shop per day."
+    <div
+      id="causal-story-dag"
+      className="mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
+    >
+      <ChartResultHeader
+        result={
+          `numbered story for the exclusive choice; fluorescent green outline marks the recommended path for ${choiceLabel} (boxes ${pathNums.join(", ")})`
+        }
+        embedded
+      />
+      <ChartWithLegend
+        items={[
+          {
+            label: "Daily choice",
+            color: "#fef9c3",
+            borderColor: "#a16207",
+            mark: "swatch",
+          },
+          {
+            label: "Chance / total",
+            color: "#e0f2fe",
+            borderColor: "#0369a1",
+            mark: "swatch",
+          },
+          {
+            label: "≥ 3,660?",
+            color: "#e0e7ff",
+            borderColor: "#3730a3",
+            mark: "swatch",
+          },
+          {
+            label: "Recommended path outline",
+            color: ARROW,
+            borderColor: FLUO,
+            mark: "solid",
+          },
+        ]}
       >
-        <defs>
-          <marker
-            id="story-dag-arrow"
-            viewBox="0 0 10 10"
-            refX="9"
-            refY="5"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto"
-          >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
-          </marker>
-        </defs>
-
-        {/* Visual hint: exclusive branches from the decision */}
-        <text
-          x={100}
-          y={28}
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="600"
-          fill="#a16207"
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          width="100%"
+          role="img"
+          aria-label="Patrick works at one shop per day. Choosing Shop 1 means Shop 1 with Patrick and Shop 2 without him. Choosing Shop 2 means Shop 2 with Patrick and Shop 1 without him. Both shops' cars that day add to the quarter total, which must reach at least 3,660 cars. Recommended path outlined in fluorescent green."
         >
-          one shop per day (exclusive)
-        </text>
+          <defs>
+            <marker
+              id="story-dag-arrow"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill={ARROW} />
+            </marker>
+          </defs>
 
-        {edges.map(([from, to]) => {
-          const a = byId[from];
-          const b = byId[to];
-          const p1 = edgePoint(a, b.x, b.y);
-          const p2 = edgePoint(b, a.x, a.y);
-          const isExclusiveBranch =
-            from === "appearance" && (to === "shop1" || to === "shop2");
-          return (
-            <line
-              key={`${from}-${to}`}
-              x1={p1.x}
-              y1={p1.y}
-              x2={p2.x}
-              y2={p2.y}
-              stroke="#16a34a"
-              strokeWidth={2.5}
-              strokeDasharray={isExclusiveBranch ? "7 5" : undefined}
-              markerEnd="url(#story-dag-arrow)"
-            />
-          );
-        })}
+          <text
+            x={90}
+            y={22}
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="600"
+            fill="#a16207"
+          >
+            exclusive
+          </text>
 
-        {nodes.map((n) => {
-          const lines = n.label.split("\n");
-          return (
-            <g key={n.id}>
-              {n.kind === "decision" ? (
-                <rect
-                  x={n.x - n.hw}
-                  y={n.y - n.hh}
-                  width={n.hw * 2}
-                  height={n.hh * 2}
-                  rx={4}
-                  fill={fill(n.kind)}
-                  stroke={stroke(n.kind)}
+          {edges.map(([from, to]) => {
+            const a = byId[from];
+            const b = byId[to];
+            const p1 = edgePoint(a, b.x, b.y);
+            const p2 = edgePoint(b, a.x, a.y);
+            const onPath =
+              recommendedPath.has(from) && recommendedPath.has(to);
+            const isExclusiveBranch =
+              from === "choice" && (to === "opt1" || to === "opt2");
+            return (
+              <g key={`${from}-${to}`}>
+                {onPath ? (
+                  <line
+                    x1={p1.x}
+                    y1={p1.y}
+                    x2={p2.x}
+                    y2={p2.y}
+                    stroke={FLUO}
+                    strokeWidth={8}
+                    strokeLinecap="round"
+                    strokeDasharray={isExclusiveBranch ? "7 5" : undefined}
+                  />
+                ) : null}
+                <line
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke={ARROW}
                   strokeWidth={2.5}
+                  strokeDasharray={isExclusiveBranch ? "7 5" : undefined}
+                  markerEnd="url(#story-dag-arrow)"
                 />
-              ) : (
-                <circle
-                  cx={n.x}
-                  cy={n.y}
-                  r={n.hw}
-                  fill={fill(n.kind)}
-                  stroke={stroke(n.kind)}
-                  strokeWidth={n.kind === "outcome" ? 3 : 2}
-                />
-              )}
-              {lines.map((line, i) => (
-                <text
-                  key={i}
-                  x={n.x}
-                  y={n.y + (i - (lines.length - 1) / 2) * 11}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fontSize="10"
-                  fontWeight="600"
-                  fill="#0f172a"
-                >
-                  {line}
-                </text>
-              ))}
-            </g>
+              </g>
+            );
+          })}
+
+          {nodes.map((n) => {
+            const lines = boxLines(n);
+            const onPath = recommendedPath.has(n.id);
+            const isRecEnd = n.id === "quota" && onPath;
+            return (
+              <g key={n.id}>
+                <title>
+                  {`${n.num}. ${n.plain}${
+                    onPath ? " — on the recommended path" : ""
+                  }`}
+                </title>
+                {onPath ? (
+                  n.kind === "decision" ? (
+                    <rect
+                      x={n.x - n.hw - 5}
+                      y={n.y - n.hh - 5}
+                      width={n.hw * 2 + 10}
+                      height={n.hh * 2 + 10}
+                      rx={6}
+                      fill="none"
+                      stroke={FLUO}
+                      strokeWidth={5}
+                    />
+                  ) : (
+                    <circle
+                      cx={n.x}
+                      cy={n.y}
+                      r={n.hw + 5}
+                      fill="none"
+                      stroke={FLUO}
+                      strokeWidth={5}
+                    />
+                  )
+                ) : null}
+                {n.kind === "decision" ? (
+                  <rect
+                    x={n.x - n.hw}
+                    y={n.y - n.hh}
+                    width={n.hw * 2}
+                    height={n.hh * 2}
+                    rx={4}
+                    fill={fill(n.kind)}
+                    stroke={stroke(n.kind)}
+                    strokeWidth={2.5}
+                  />
+                ) : (
+                  <circle
+                    cx={n.x}
+                    cy={n.y}
+                    r={n.hw}
+                    fill={fill(n.kind)}
+                    stroke={stroke(n.kind)}
+                    strokeWidth={n.kind === "outcome" ? 3 : 2}
+                  />
+                )}
+                {isRecEnd ? (
+                  <text
+                    x={n.x}
+                    y={n.y - n.hw - 10}
+                    textAnchor="middle"
+                    fontSize="9"
+                    fontWeight="800"
+                    fill="#15803d"
+                  >
+                    REC
+                  </text>
+                ) : null}
+                {lines.map((line, i) => (
+                  <text
+                    key={i}
+                    x={n.x}
+                    y={n.y + (i - (lines.length - 1) / 2) * 11}
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    fontSize="10"
+                    fontWeight="600"
+                    fill="#0f172a"
+                  >
+                    {line}
+                  </text>
+                ))}
+              </g>
+            );
+          })}
+        </svg>
+      </ChartWithLegend>
+
+      <ol className="mt-4 list-none space-y-2 text-sm text-[#0f172a]">
+        {nodes.map((n) => {
+          const onPath = recommendedPath.has(n.id);
+          return (
+            <li
+              key={n.id}
+              className={onPath ? "rounded px-2 py-1" : undefined}
+              style={
+                onPath
+                  ? {
+                      boxShadow: `0 0 0 3px ${FLUO}`,
+                      background: "rgba(57, 255, 20, 0.08)",
+                    }
+                  : undefined
+              }
+            >
+              <span className="font-semibold">{n.num}.</span> {n.plain}
+            </li>
           );
         })}
-      </svg>
-      <p className="mt-2 text-center text-xs text-[#64748b]">
-        Square = decision · dashed arrows = exclusive choice (one shop per day)
-        · each shop has Cars Repaired Daily At Shop 1 / Shop 2 · both feed Quota
-        Met → Quarterly Project Met → Revenue Goals Met
+      </ol>
+
+      <p className="mt-3 max-w-prose text-sm text-[#0f172a]">
+        Trace the recommendation: follow the fluorescent green outline from
+        box <strong>1</strong> through the {choiceLabel} branch (boxes{" "}
+        {pathNums.join(", ")}) all the way to the 3,660 check.
       </p>
     </div>
   );

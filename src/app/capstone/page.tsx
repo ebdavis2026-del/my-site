@@ -1,8 +1,10 @@
 import { ComingSoon } from "@/components/ComingSoon";
+import { ExclusivePairScatter } from "@/components/capstone/ExclusivePairScatter";
 import { HistoryChart } from "@/components/capstone/HistoryChart";
 import { OutcomeChart } from "@/components/capstone/OutcomeChart";
 import { RecommendationQuarterChart } from "@/components/capstone/RecommendationQuarterChart";
 import { RecipeDag } from "@/components/capstone/RecipeDag";
+import { RecommendedIcon } from "@/components/capstone/RecommendedIcon";
 import { StoryDag } from "@/components/capstone/StoryDag";
 import { simulateAll } from "@/lib/capstone-simulate";
 import { loadLatest } from "@/lib/capstone-store";
@@ -64,7 +66,7 @@ export default async function CapstonePage() {
     `${other.label} falls short about ${otherShortIn100} times in 100, which is above the limit.`;
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-14">
+    <main className="floral-shade-light mx-auto my-8 max-w-3xl px-6 py-14">
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
         Lane 5 · live decision report
       </p>
@@ -75,7 +77,11 @@ export default async function CapstonePage() {
       <p className="mt-3 text-sm text-muted">
         Jump to:{" "}
         <a href="#daily-scatter" className="text-accent underline">
-          cars fixed per day scatter
+          cars fixed vs past cars fixed per day
+        </a>
+        {" · "}
+        <a href="#recipe-dag-result" className="text-accent underline">
+          recipe DAG result
         </a>
       </p>
 
@@ -93,9 +99,15 @@ export default async function CapstonePage() {
             <thead>
               <tr className="border-b border-line text-left">
                 <th scope="col" className="py-1.5 pr-3 font-normal text-muted" />
-                <th scope="col" className="py-1.5 pr-3 font-semibold text-accent">
-                  {choice.label}
-                  <span className="ml-1 font-normal text-muted">(recommended)</span>
+                <th
+                  scope="col"
+                  className="capstone-recommended rounded-t-md py-1.5 pr-3 font-semibold"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <RecommendedIcon size="sm" />
+                    <span className="capstone-recommended__value">{choice.label}</span>
+                    <span className="capstone-recommended__chip">Recommended</span>
+                  </span>
                 </th>
                 <th scope="col" className="py-1.5 font-semibold text-ink">
                   {other.label}
@@ -107,7 +119,7 @@ export default async function CapstonePage() {
                 <th scope="row" className="py-1.5 pr-3 text-left font-normal text-muted">
                   option id
                 </th>
-                <td className="py-1.5 pr-3 font-semibold tabular-nums text-accent">
+                <td className="capstone-recommended__value py-1.5 pr-3 font-semibold tabular-nums">
                   <span data-capstone="action">{answer.action}</span>
                 </td>
                 <td className="py-1.5 font-semibold tabular-nums">{other.id}</td>
@@ -116,7 +128,7 @@ export default async function CapstonePage() {
                 <th scope="row" className="py-1.5 pr-3 text-left font-normal text-muted">
                   typical ({unit})
                 </th>
-                <td className="py-1.5 pr-3 font-semibold tabular-nums text-accent">
+                <td className="capstone-recommended__value py-1.5 pr-3 font-semibold tabular-nums">
                   <span data-capstone="typical-result">
                     {Math.round(chosen.typical).toLocaleString("en-US")}
                   </span>
@@ -129,7 +141,7 @@ export default async function CapstonePage() {
                 <th scope="row" className="py-1.5 pr-3 text-left font-normal text-muted">
                   chance of falling short
                 </th>
-                <td className="py-1.5 pr-3 font-semibold tabular-nums text-accent">
+                <td className="capstone-recommended__value py-1.5 pr-3 font-semibold tabular-nums">
                   <span data-capstone="chance-short">
                     {Math.round(chosen.chanceShort * 100)} in 100
                   </span>
@@ -146,12 +158,12 @@ export default async function CapstonePage() {
           id="daily-scatter"
           className="mt-8 scroll-mt-8 text-xl font-bold"
         >
-          Chart: cars fixed per day (paired scatter)
+          Chart: cars fixed vs past cars fixed per day
         </h3>
         <p className="mt-2 max-w-prose text-muted">
-          Each day Patrick is at only one shop. Green dots = Shop 1 there +
-          Shop 2 not there. Blue dots = Shop 2 there + Shop 1 not there. The
-          height is cars fixed that day at both shops combined.
+          Charts 1–2: each shop&apos;s cars fixed per day vs past cars fixed
+          per day with Patrick (from history). Chart 3: both exclusive choices
+          on one plot, with the recommendation called out.
         </p>
         <RecommendationQuarterChart probe={probe} answer={answer} />
 
@@ -164,23 +176,21 @@ export default async function CapstonePage() {
       <section className="mt-10">
         <h2 className="text-2xl font-bold">The causal story</h2>
         <p className="mt-2 max-w-prose text-muted">
-          The decision is that the owner makes an appearance at one shop per
-          day (exclusive). That points to Repair Shop 1 or Repair Shop 2, each
-          with its own Cars Repaired Daily path. Both shops still feed the same
-          Quota Met → Quarterly Project Met → Revenue Goals Met.
+          Patrick works at only one shop each day. Choosing Shop 1 means Shop 1
+          has him and Shop 2 does not; choosing Shop 2 is the reverse. Both
+          shops still fix cars that day, those cars add up over the 60-day
+          quarter, and the question is whether the total reaches at least 3,660.
         </p>
-        <StoryDag />
+        <StoryDag probe={probe} answer={answer} />
       </section>
 
       <section id="dagitty" className="mt-10 scroll-mt-8">
         <h2 className="text-2xl font-bold">The recipe DAG</h2>
         <p className="mt-2 max-w-prose text-muted">
-          One box per node and one arrow per edge — not an indented list. A
-          list puts each line under one parent, but some nodes have two.
-          Patrick&apos;s quarter total adds up two shops: Shop 1&apos;s days
-          with him and Shop 2&apos;s days without him. In a list, that total
-          sits under Shop 1 only, and Shop 2 looks like it does not matter.
-          The drawing shows both arrows. Backup:{" "}
+          One box per node and one arrow per edge. Top row averages sit above
+          their daily nodes; middle row is Shop 1 with him, Shop 2 without,
+          Shop 1 without, Shop 2 with; each total sits under the two days that
+          feed it, so no arrows cross. Backup:{" "}
           <a
             href="/images/capstone/recipe.png"
             className="text-accent underline"
@@ -201,19 +211,22 @@ export default async function CapstonePage() {
 
       <section className="mt-10">
         <h2 className="text-2xl font-bold">
-          Chart 1: cars fixed by day (history)
+          History and exclusive pairings
         </h2>
         <p className="mt-2 max-w-prose text-muted">
-          {probe.limit.plain} One dot per history row ({probe.history.length}{" "}
-          total). Shop 1 and Shop 2 each split into days Patrick was there and
-          days he was away. Each column marks its median so you can see where
-          the middle of the dots sits.
+          {probe.limit.plain} First two history charts of the same{" "}
+          {probe.history.length} dots — one with medians marked, then one with
+          averages. Then two sets of three line charts: exclusive pairings vs
+          past cars fixed per day, then the same three vs average per day.
         </p>
-        <HistoryChart probe={probe} />
+        <HistoryChart probe={probe} answer={answer} />
+        <ExclusivePairScatter probe={probe} answer={answer} />
       </section>
 
       <section className="mt-10">
-        <h2 className="text-2xl font-bold">Chart 2: how the two options compare</h2>
+        <h2 className="text-2xl font-bold">
+          Histograms: how the two options compare
+        </h2>
         <p className="mt-2 max-w-prose text-muted">
           Each panel is a histogram of about 10,000 simulated quarters for
           that shop, on the same scale. Pink bars fall short of the floor.

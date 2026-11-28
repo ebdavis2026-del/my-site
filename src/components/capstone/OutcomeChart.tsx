@@ -1,3 +1,8 @@
+import {
+  ChartResultHeader,
+  ChartWithLegend,
+  collectiveResultLine,
+} from "@/components/capstone/ChartResultBanner";
 import type { CapstoneAnswer, CapstoneProbe } from "@/lib/capstone-helpers";
 
 const COLORS = ["#0f766e", "#1d4ed8"];
@@ -60,15 +65,41 @@ export function OutcomeChart({
   return (
     <div
       data-capstone="outcome-chart"
-      className="mt-3 overflow-x-auto rounded-lg border border-line bg-white p-3"
+      className="mt-3 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
     >
+      <ChartResultHeader
+        result={collectiveResultLine(probe, answer)}
+        embedded
+        compare={{ probe, answer }}
+      />
+      <ChartWithLegend
+        items={[
+          ...options.map((o) => ({
+            label: o.label,
+            color: o.color,
+            mark: "swatch" as const,
+            recommended: o.recommended,
+          })),
+          {
+            label: "Below floor",
+            color: "#fecaca",
+            borderColor: "#f87171",
+            mark: "swatch" as const,
+          },
+          {
+            label: `Need ${fmt(limit)}`,
+            color: "#b91c1c",
+            mark: "dashed" as const,
+          },
+        ]}
+      >
       <svg
         viewBox={`0 0 ${w} ${h}`}
         width="100%"
         role="img"
         aria-label={`Histograms of ${all.length / options.length} simulated results per option, with shortfall floor at ${fmt(limit)} ${unit}`}
       >
-        <rect x={0} y={0} width={w} height={h} fill="#ffffff" />
+        <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
 
         {/* Shared limit line through both panels */}
         <line
@@ -97,9 +128,15 @@ export function OutcomeChart({
 
           return (
             <g key={opt.id}>
-              <text x={padL} y={top - 6} fontSize="13" fill="#0f172a" fontWeight="600">
+              <text
+                x={padL}
+                y={top - 6}
+                fontSize="13"
+                fill={opt.recommended ? "#047857" : "#0f172a"}
+                fontWeight="600"
+              >
                 {opt.label}
-                {opt.recommended ? " (recommended)" : ""}
+                {opt.recommended ? " — recommended" : ""}
                 <tspan fill="#64748b" fontWeight="400">
                   {" "}
                   · {opt.values.length.toLocaleString("en-US")} runs
@@ -164,6 +201,7 @@ export function OutcomeChart({
           );
         })}
       </svg>
+      </ChartWithLegend>
     </div>
   );
 }

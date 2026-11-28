@@ -1,65 +1,100 @@
 import {
+  ChartResultHeader,
+  ChartWithLegend,
+} from "@/components/capstone/ChartResultBanner";
+import {
   draw,
   seededRandom,
   type CapstoneAnswer,
   type CapstoneProbe,
+  type Row,
 } from "@/lib/capstone-helpers";
 
-const OPTION_COLORS = {
-  "shop-1": "#0f766e",
-  "shop-2": "#1d4ed8",
-} as const;
+type ShopNum = 1 | 2;
 
-/**
- * Daily cars for both shops under each staffing choice:
- *   Shop 1 choice = Shop 1 with Patrick + Shop 2 without him
- *   Shop 2 choice = Shop 2 with Patrick + Shop 1 without him
- */
-function simulateDailyPairs(probe: CapstoneProbe): {
-  days: number;
-  shop1Days: number[];
-  shop2Days: number[];
-} {
-  const days = Number(probe.scenario.params.periodLength) || 60;
-  const rand = seededRandom(`${probe.probeId}-daily-pairs`);
-  const avg1With = draw(probe, rand, "avg-shop-1-with");
-  const avg1Without = draw(probe, rand, "avg-shop-1-without");
-  const avg2With = draw(probe, rand, "avg-shop-2-with");
-  const avg2Without = draw(probe, rand, "avg-shop-2-without");
-
-  const shop1Days: number[] = [];
-  const shop2Days: number[] = [];
-  for (let d = 0; d < days; d++) {
-    shop1Days.push(
-      draw(probe, rand, "cars-shop-1-with", avg1With) +
-        draw(probe, rand, "cars-shop-2-without", avg2Without)
-    );
-    shop2Days.push(
-      draw(probe, rand, "cars-shop-2-with", avg2With) +
-        draw(probe, rand, "cars-shop-1-without", avg1Without)
-    );
+function outcomeValue(row: Row): number {
+  for (const key of ["cars", "sales", "units", "revenue", "y", "demand", "profit"]) {
+    const n = Number(row[key]);
+    if (Number.isFinite(n)) return n;
   }
-  return { days, shop1Days, shop2Days };
+  for (const v of Object.values(row)) {
+    if (typeof v === "number" && Number.isFinite(v)) return v;
+  }
+  return 0;
+}
+
+/** Past cars fixed per day at a shop when Patrick was there (history mean). */
+function pastCarsPerDayWithPatrick(probe: CapstoneProbe, shop: ShopNum): number {
+  const vals = probe.history
+    .filter(
+      (row) =>
+        Number(row.shop) === shop && Number(row.patrick) === 1
+    )
+    .map(outcomeValue);
+  if (vals.length === 0) return 0;
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
 }
 
 /**
- * Scatter comparing the two exclusive pairings each day.
+ * One quarter of daily cars at a shop (Patrick there), compared to
+ * past cars fixed per day from history at that shop with him.
  */
-export function RecommendationQuarterChart({
+function simulateShopDaily(
+  probe: CapstoneProbe,
+  shop: ShopNum
+): {
+  days: number;
+  daily: number[];
+  pastPerDay: number;
+} {
+  const days = Number(probe.scenario.params.periodLength) || 60;
+  const avgId = shop === 1 ? "avg-shop-1-with" : "avg-shop-2-with";
+  const carsId = shop === 1 ? "cars-shop-1-with" : "cars-shop-2-with";
+  const rand = seededRandom(`${probe.probeId}-shop${shop}-vs-past`);
+  const recipeAvg = draw(probe, rand, avgId);
+  const daily: number[] = [];
+  for (let d = 0; d < days; d++) {
+    daily.push(draw(probe, rand, carsId, recipeAvg));
+  }
+  return {
+    days,
+    daily,
+    pastPerDay: pastCarsPerDayWithPatrick(probe, shop),
+  };
+}
+
+function linePath(
+  values: number[],
+  x: (i: number) => number,
+  y: (v: number) => number
+): string {
+  return values
+    .map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`)
+    .join(" ");
+}
+
+const SHOP_COLORS: Record<ShopNum, { daily: string; avg: string }> = {
+  1: { daily: "#0f766e", avg: "#b45309" },
+  2: { daily: "#1d4ed8", avg: "#b45309" },
+};
+
+function ShopVsPastChart({
   probe,
+  shop,
+  anchorId,
   answer,
 }: {
   probe: CapstoneProbe;
+  shop: ShopNum;
+  anchorId?: string;
   answer?: CapstoneAnswer;
-  series?: Record<string, number[]>;
 }) {
-  const unit = "cars fixed";
-  const { days, shop1Days, shop2Days } = simulateDailyPairs(probe);
-  const recommended = answer?.action ?? "shop-1";
+  const unit = String(probe.scenario.params.unit ?? "cars fixed");
+  const { days, daily, pastPerDay } = simulateShopDaily(probe, shop);
+  const colors = SHOP_COLORS[shop];
 
-  const allVals = [...shop1Days, ...shop2Days];
-  const minY = Math.min(...allVals) * 0.95;
-  const maxY = Math.max(...allVals) * 1.05;
+  const minY = Math.min(...daily, pastPerDay) * 0.95;
+  const maxY = Math.max(...daily, pastPerDay) * 1.05;
 
   const padL = 56;
   const padR = 28;
@@ -78,41 +113,53 @@ export function RecommendationQuarterChart({
 
   const yTicks = 5;
   const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
-
-  const series = [
-    {
-      id: "shop-1",
-      label: "Shop 1 there + Shop 2 not there",
-      color: OPTION_COLORS["shop-1"],
-      values: shop1Days,
-      recommended: recommended === "shop-1",
-    },
-    {
-      id: "shop-2",
-      label: "Shop 2 there + Shop 1 not there",
-      color: OPTION_COLORS["shop-2"],
-      values: shop2Days,
-      recommended: recommended === "shop-2",
-    },
-  ];
+  const pastY = y(pastPerDay);
+  const dayColorLabel = shop === 1 ? "Green" : "Blue";
+  const meanDaily = mean(daily);
+  const delta = meanDaily - pastPerDay;
+  const pct = pastPerDay
+    ? Math.round((Math.abs(delta) / pastPerDay) * 100)
+    : 0;
+  const chartResult =
+    `this quarter's Shop ${shop} line averages about ${fmt(meanDaily)} ${unit}/day ` +
+    `vs past ${fmt(pastPerDay)} ${unit}/day with Patrick` +
+    (pastPerDay
+      ? ` — about ${pct}% ${delta >= 0 ? "above" : "below"} past`
+      : "");
 
   return (
     <div
-      id="recommendation-quarters"
-      className="mt-4 rounded-lg border-2 border-[#cbd5e1] bg-white p-4 shadow-md"
+      id={anchorId}
+      className="mt-4 rounded-lg capstone-chart p-4 shadow-md"
     >
+      <ChartResultHeader result={chartResult} embedded />
+      <ChartWithLegend
+        items={[
+          {
+            label: `Shop ${shop} / day`,
+            color: colors.daily,
+            mark: "solid",
+          },
+          {
+            label: `Past (${fmt(pastPerDay)} ${unit})`,
+            color: colors.avg,
+            mark: "dashed",
+          },
+        ]}
+      >
       <svg
         viewBox={`0 0 ${w} ${h}`}
         width="100%"
         role="img"
-        aria-label={`Scatter comparing daily cars: Shop 1 with Patrick plus Shop 2 without, versus Shop 2 with Patrick plus Shop 1 without, over ${days} days`}
+        aria-label={`Shop ${shop} cars fixed per day compared with past cars fixed per day with Patrick (${fmt(pastPerDay)} ${unit}) over ${days} days`}
       >
-        <rect x={0} y={0} width={w} height={h} fill="#ffffff" />
+        <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
         <text x={padL} y={18} fontSize="13" fontWeight="600" fill="#0f172a">
-          Cars fixed per day — both shops under each choice
+          Shop {shop} cars fixed vs past cars fixed per day
         </text>
         <text x={padL} y={34} fontSize="11" fill="#64748b">
-          Green: Shop 1 there + Shop 2 away · Blue: Shop 2 there + Shop 1 away
+          {dayColorLabel} = cars fixed per day with Patrick · Amber dashed =
+          past cars fixed per day ({fmt(pastPerDay)} {unit})
         </text>
 
         {Array.from({ length: yTicks }, (_, i) => {
@@ -163,23 +210,45 @@ export function RecommendationQuarterChart({
           fill="#334155"
           transform={`rotate(-90 16 ${(padT + plotBottom) / 2})`}
         >
-          cars fixed that day (both shops)
+          cars fixed per day
         </text>
 
-        {series.map((s) =>
-          s.values.map((v, i) => (
-            <circle
-              key={`${s.id}-${i}`}
-              cx={x(i)}
-              cy={y(v)}
-              r={s.recommended ? 3.4 : 2.8}
-              fill={s.color}
-              opacity={0.85}
-            >
-              <title>{`${s.label}, day ${i + 1}: ${fmt(v)} ${unit}`}</title>
-            </circle>
-          ))
-        )}
+        <line
+          x1={padL}
+          y1={pastY}
+          x2={w - padR}
+          y2={pastY}
+          stroke={colors.avg}
+          strokeWidth={2.4}
+          strokeDasharray="8 5"
+        >
+          <title>{`Shop ${shop} past cars fixed per day with Patrick: ${fmt(pastPerDay)} ${unit}`}</title>
+        </line>
+
+        <path
+          d={linePath(daily, x, y)}
+          fill="none"
+          stroke={colors.daily}
+          strokeWidth={2.6}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          opacity={0.95}
+        >
+          <title>{`Shop ${shop} cars fixed per day with Patrick`}</title>
+        </path>
+
+        {daily.map((v, i) => (
+          <circle
+            key={`d-${i}`}
+            cx={x(i)}
+            cy={y(v)}
+            r={2.4}
+            fill={colors.daily}
+            opacity={0.9}
+          >
+            <title>{`Day ${i + 1}: ${fmt(v)} ${unit} (past ${fmt(pastPerDay)})`}</title>
+          </circle>
+        ))}
 
         <text x={padL} y={plotBottom + 22} fontSize="11" fill="#475569">
           Day 1
@@ -201,28 +270,311 @@ export function RecommendationQuarterChart({
           fontWeight="600"
           fill="#0f172a"
         >
-          One simulated quarter — each day shows the exclusive pairing
+          Line vs past cars fixed per day at Shop {shop} with Patrick
         </text>
       </svg>
-
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#e2e8f0] pt-3 text-sm font-medium text-[#0f172a]">
-        {series.map((s) => (
-          <span key={s.id} className="inline-flex items-center gap-2">
-            <span
-              className="inline-block h-3 w-3 rounded-full"
-              style={{ background: s.color }}
-              aria-hidden
-            />
-            {s.label}
-            {s.recommended ? " — recommended" : ""}
-          </span>
-        ))}
-      </div>
+      </ChartWithLegend>
       <p className="mt-2 text-center text-sm text-[#64748b]">
-        Patrick can only be at one shop each day. Choosing Shop 1 means Shop 1
-        has him and Shop 2 does not; choosing Shop 2 is the reverse. Each dot
-        is that day&apos;s combined cars fixed.
+        The amber line is past cars fixed per day at Shop {shop} when Patrick
+        was there (from history). The {shop === 1 ? "green" : "blue"} line is
+        cars fixed per day in one simulated quarter.
       </p>
+    </div>
+  );
+}
+
+/**
+ * Exclusive pairings for one quarter — the real staffing choice each day.
+ */
+function simulateExclusivePairs(probe: CapstoneProbe): {
+  days: number;
+  shop1Choice: number[];
+  shop2Choice: number[];
+} {
+  const days = Number(probe.scenario.params.periodLength) || 60;
+  const rand = seededRandom(`${probe.probeId}-compare-recommend`);
+  const avg1With = draw(probe, rand, "avg-shop-1-with");
+  const avg1Without = draw(probe, rand, "avg-shop-1-without");
+  const avg2With = draw(probe, rand, "avg-shop-2-with");
+  const avg2Without = draw(probe, rand, "avg-shop-2-without");
+
+  const shop1Choice: number[] = [];
+  const shop2Choice: number[] = [];
+  for (let d = 0; d < days; d++) {
+    shop1Choice.push(
+      draw(probe, rand, "cars-shop-1-with", avg1With) +
+        draw(probe, rand, "cars-shop-2-without", avg2Without)
+    );
+    shop2Choice.push(
+      draw(probe, rand, "cars-shop-2-with", avg2With) +
+        draw(probe, rand, "cars-shop-1-without", avg1Without)
+    );
+  }
+  return { days, shop1Choice, shop2Choice };
+}
+
+function mean(values: number[]): number {
+  if (values.length === 0) return 0;
+  return values.reduce((a, b) => a + b, 0) / values.length;
+}
+
+/**
+ * Compare both exclusive choices on one chart and state the recommendation.
+ */
+function CompareAndRecommendChart({
+  probe,
+  answer,
+}: {
+  probe: CapstoneProbe;
+  answer?: CapstoneAnswer;
+}) {
+  const unit = String(probe.scenario.params.unit ?? "cars fixed");
+  const { days, shop1Choice, shop2Choice } = simulateExclusivePairs(probe);
+  const recommended = answer?.action ?? "shop-1";
+  const choice =
+    probe.candidates.find((c) => c.id === recommended) ?? probe.candidates[0];
+  const chosenOut = answer?.outcomes[recommended];
+
+  const allVals = [...shop1Choice, ...shop2Choice];
+  const minY = Math.min(...allVals) * 0.95;
+  const maxY = Math.max(...allVals) * 1.05;
+
+  const padL = 56;
+  const padR = 28;
+  const padT = 44;
+  const padB = 56;
+  const w = 720;
+  const h = 360;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const plotBottom = h - padB;
+
+  const x = (i: number) =>
+    padL + (days <= 1 ? plotW / 2 : (i / (days - 1)) * plotW);
+  const y = (v: number) =>
+    padT + plotH - ((v - minY) / (maxY - minY || 1)) * plotH;
+
+  const yTicks = 5;
+  const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
+  const mean1 = mean(shop1Choice);
+  const mean2 = mean(shop2Choice);
+  const color1 = SHOP_COLORS[1].daily;
+  const color2 = SHOP_COLORS[2].daily;
+  // Combined chart shows both pairings — result from this plot's means;
+  // compare boxes carry the graded collective claim when present.
+  const chartResult =
+    mean1 === mean2
+      ? `both pairings average about ${fmt(mean1)} ${unit}/day on this plot`
+      : mean1 > mean2
+        ? `Shop 1 pairing leads on this plot (${fmt(mean1)} vs ${fmt(mean2)} ${unit}/day)`
+        : `Shop 2 pairing leads on this plot (${fmt(mean2)} vs ${fmt(mean1)} ${unit}/day)`;
+
+  return (
+    <div
+      id="shop-compare-recommend"
+      className="mt-4 rounded-lg capstone-chart p-4 shadow-md"
+    >
+      <ChartResultHeader
+        result={chartResult}
+        embedded
+        compare={answer ? { probe, answer } : undefined}
+      />
+
+      <ChartWithLegend
+        items={[
+          {
+            label: `Shop 1 pairing · ${fmt(mean1)}`,
+            color: color1,
+            mark: "solid",
+            recommended: recommended === "shop-1",
+          },
+          {
+            label: `Shop 2 pairing · ${fmt(mean2)}`,
+            color: color2,
+            mark: "solid",
+            recommended: recommended === "shop-2",
+          },
+          {
+            label: "Shop 1 mean",
+            color: color1,
+            mark: "dashed",
+          },
+          {
+            label: "Shop 2 mean",
+            color: color2,
+            mark: "dashed",
+          },
+        ]}
+      >
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        width="100%"
+        role="img"
+        aria-label={`Compare Shop 1 and Shop 2 exclusive pairings over ${days} days. Recommendation: ${choice.label}.`}
+      >
+        <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
+        <text x={padL} y={18} fontSize="13" fontWeight="600" fill="#0f172a">
+          Compare both choices — cars fixed per day (both shops)
+        </text>
+        <text x={padL} y={34} fontSize="11" fill="#64748b">
+          Green = Shop 1 there + Shop 2 away · Blue = Shop 2 there + Shop 1 away
+        </text>
+
+        {Array.from({ length: yTicks }, (_, i) => {
+          const v = minY + ((maxY - minY) * i) / (yTicks - 1);
+          const yy = y(v);
+          return (
+            <g key={`yt-${i}`}>
+              <line
+                x1={padL}
+                y1={yy}
+                x2={w - padR}
+                y2={yy}
+                stroke="#e2e8f0"
+                strokeWidth={1}
+              />
+              <text
+                x={padL - 10}
+                y={yy + 4}
+                textAnchor="end"
+                fontSize="11"
+                fill="#475569"
+              >
+                {fmt(v)}
+              </text>
+            </g>
+          );
+        })}
+
+        <line
+          x1={padL}
+          y1={plotBottom}
+          x2={w - padR}
+          y2={plotBottom}
+          stroke="#94a3b8"
+        />
+        <line
+          x1={padL}
+          y1={padT}
+          x2={padL}
+          y2={plotBottom}
+          stroke="#94a3b8"
+        />
+        <text
+          x={16}
+          y={(padT + plotBottom) / 2}
+          textAnchor="middle"
+          fontSize="12"
+          fill="#334155"
+          transform={`rotate(-90 16 ${(padT + plotBottom) / 2})`}
+        >
+          cars fixed per day
+        </text>
+
+        <path
+          d={linePath(shop1Choice, x, y)}
+          fill="none"
+          stroke={color1}
+          strokeWidth={recommended === "shop-1" ? 3 : 2.2}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          opacity={0.95}
+        />
+        <path
+          d={linePath(shop2Choice, x, y)}
+          fill="none"
+          stroke={color2}
+          strokeWidth={recommended === "shop-2" ? 3 : 2.2}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          opacity={0.95}
+        />
+
+        {/* Mean guides for this quarter */}
+        <line
+          x1={padL}
+          y1={y(mean1)}
+          x2={w - padR}
+          y2={y(mean1)}
+          stroke={color1}
+          strokeWidth={1.5}
+          strokeDasharray="6 4"
+          opacity={0.7}
+        />
+        <line
+          x1={padL}
+          y1={y(mean2)}
+          x2={w - padR}
+          y2={y(mean2)}
+          stroke={color2}
+          strokeWidth={1.5}
+          strokeDasharray="6 4"
+          opacity={0.7}
+        />
+
+        <text x={padL} y={plotBottom + 22} fontSize="11" fill="#475569">
+          Day 1
+        </text>
+        <text
+          x={w - padR}
+          y={plotBottom + 22}
+          textAnchor="end"
+          fontSize="11"
+          fill="#475569"
+        >
+          Day {days}
+        </text>
+        <text
+          x={padL + plotW / 2}
+          y={plotBottom + 40}
+          textAnchor="middle"
+          fontSize="12"
+          fontWeight="600"
+          fill="#0f172a"
+        >
+          Thicker line = recommended choice · dashed = this quarter&apos;s mean
+        </text>
+      </svg>
+      </ChartWithLegend>
+      <p className="mt-2 text-center text-sm text-[#64748b]">
+        This chart compares the exclusive pairings Patrick actually faces.
+        The recommendation favors the option that stays inside the shortfall
+        limit
+        {chosenOut
+          ? ` (typical near ${fmt(chosenOut.typical)} ${unit} over a full quarter)`
+          : ""}
+        .
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Shop 1 and Shop 2 vs past cars fixed per day, then a compare + recommend chart.
+ */
+export function RecommendationQuarterChart({
+  probe,
+  answer,
+}: {
+  probe: CapstoneProbe;
+  answer?: CapstoneAnswer;
+  series?: Record<string, number[]>;
+}) {
+  return (
+    <div id="recommendation-quarters">
+      <ShopVsPastChart
+        probe={probe}
+        shop={1}
+        anchorId="shop1-vs-past"
+        answer={answer}
+      />
+      <ShopVsPastChart
+        probe={probe}
+        shop={2}
+        anchorId="shop2-vs-past"
+        answer={answer}
+      />
+      <CompareAndRecommendChart probe={probe} answer={answer} />
     </div>
   );
 }
