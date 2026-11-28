@@ -1,7 +1,10 @@
 import { ComingSoon } from "@/components/ComingSoon";
 import { HistoryChart } from "@/components/capstone/HistoryChart";
 import { OutcomeChart } from "@/components/capstone/OutcomeChart";
+import { RecommendationQuarterChart } from "@/components/capstone/RecommendationQuarterChart";
 import { RecipeDag } from "@/components/capstone/RecipeDag";
+import { StoryDag } from "@/components/capstone/StoryDag";
+import { simulateAll } from "@/lib/capstone-simulate";
 import { loadLatest } from "@/lib/capstone-store";
 
 export const metadata = { title: "Capstone — staffing decision" };
@@ -22,6 +25,7 @@ export default async function CapstonePage() {
   }
 
   const { probe, answer } = latest;
+  const simSeries = simulateAll(probe, 100) ?? {};
   const choice =
     probe.candidates.find((c) => c.id === answer.action) ?? probe.candidates[0];
   const other =
@@ -59,6 +63,17 @@ export default async function CapstonePage() {
       <p className="mt-4 max-w-prose text-muted">{probe.scenario.narrative}</p>
 
       <section className="mt-10">
+        <h2 className="text-2xl font-bold">The causal story</h2>
+        <p className="mt-2 max-w-prose text-muted">
+          The decision is that the owner makes an appearance at one shop per
+          day (exclusive). That points to Repair Shop 1 or Repair Shop 2, each
+          with its own Cars Repaired Daily path. Both shops still feed the same
+          Quota Met → Quarterly Project Met → Revenue Goals Met.
+        </p>
+        <StoryDag />
+      </section>
+
+      <section className="mt-10">
         <h2 className="text-2xl font-bold">The recommendation</h2>
         <p data-capstone="recommendation" className="mt-3 max-w-prose text-lg">
           {recommendation}
@@ -85,6 +100,21 @@ export default async function CapstonePage() {
             </strong>
           </li>
         </ul>
+
+        <h3 className="mt-8 text-xl font-bold">
+          Chart: cars fixed by quarter (first 100)
+        </h3>
+        <p className="mt-2 max-w-prose text-muted">
+          Each point is one simulated quarter if Patrick works at that shop.
+          Green is Shop 1 (recommended). Blue is Shop 2. The red dashed line is
+          the {probe.limit.atLeast.toLocaleString("en-US")} {unit} floor.
+        </p>
+        <RecommendationQuarterChart
+          probe={probe}
+          answer={answer}
+          series={simSeries}
+        />
+
         <p data-capstone="uncertainty" className="mt-4 max-w-prose text-muted">
           {uncertainty}
         </p>
@@ -92,13 +122,13 @@ export default async function CapstonePage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-2xl font-bold">What the history shows</h2>
+        <h2 className="text-2xl font-bold">Chart 1: what the history shows</h2>
         <p className="mt-2 max-w-prose text-muted">{probe.limit.plain}</p>
         <HistoryChart probe={probe} />
       </section>
 
       <section className="mt-10">
-        <h2 className="text-2xl font-bold">How the two options compare</h2>
+        <h2 className="text-2xl font-bold">Chart 2: how the two options compare</h2>
         <p className="mt-2 max-w-prose text-muted">
           The bar is the likely range for each option. The dot is the typical
           result. The red line is the {probe.limit.atLeast.toLocaleString("en-US")}{" "}
@@ -119,7 +149,7 @@ export default async function CapstonePage() {
           daily or weekly in the middle, and result nodes at the bottom, so
           arrows point down in the same order a run follows.
         </p>
-        <RecipeDag probe={probe} />
+        <RecipeDag probe={probe} answer={answer} />
       </section>
     </main>
   );

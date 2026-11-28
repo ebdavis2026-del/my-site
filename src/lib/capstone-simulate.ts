@@ -130,12 +130,19 @@ export function decideAll(probe: CapstoneProbe): CapstoneAnswer {
 /**
  * Run the recipe many times (same seed every call). Used by the decide
  * route and the /capstone report. Returns null only if simulateRun is missing.
+ * Pass `limit` to stop early (e.g. 100 quarters for a chart); the first
+ * `limit` draws match the start of a full run with the same seed.
  */
 export function simulateAll(
-  probe: CapstoneProbe
+  probe: CapstoneProbe,
+  limit?: number
 ): Record<string, number[]> | null {
   if (typeof simulateRun !== "function") return null;
-  const runs = Number(probe.scenario.params.runs) || RUNS;
+  const full = Number(probe.scenario.params.runs) || RUNS;
+  const runs =
+    typeof limit === "number" && Number.isFinite(limit) && limit > 0
+      ? Math.min(Math.floor(limit), full)
+      : full;
   const rand = seededRandom(probe.probeId);
   const results: Record<string, number[]> = Object.fromEntries(
     probe.candidates.map((c) => [c.id, [] as number[]])

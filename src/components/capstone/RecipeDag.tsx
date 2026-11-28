@@ -1,4 +1,8 @@
-import type { CapstoneProbe, DagNode } from "@/lib/capstone-helpers";
+import type { CapstoneAnswer, CapstoneProbe, DagNode } from "@/lib/capstone-helpers";
+import {
+  ChartResultBanner,
+  ChartResultHeader,
+} from "@/components/capstone/ChartResultBanner";
 
 type Pos = { x: number; y: number; w: number; h: number; cx: number; cy: number };
 
@@ -106,7 +110,13 @@ function orderRows(probe: CapstoneProbe): DagNode[][] {
  * three rows (once / daily|weekly / result), numbered short names in
  * boxes, full plain sentences listed under the drawing.
  */
-export function RecipeDag({ probe }: { probe: CapstoneProbe }) {
+export function RecipeDag({
+  probe,
+  answer,
+}: {
+  probe: CapstoneProbe;
+  answer: CapstoneAnswer;
+}) {
   const nodes = probe.dag.nodes;
   const edges = probe.dag.edges;
   const rows = orderRows(probe);
@@ -192,6 +202,7 @@ export function RecipeDag({ probe }: { probe: CapstoneProbe }) {
       data-nodes={nodes.length}
       className="mt-3 overflow-x-auto rounded-lg border-2 border-[#0b2545] bg-white p-4 shadow-md"
     >
+      <ChartResultHeader probe={probe} answer={answer} />
       <svg
         viewBox={`0 0 ${w} ${h}`}
         width="100%"
@@ -277,6 +288,7 @@ export function RecipeDag({ probe }: { probe: CapstoneProbe }) {
           </li>
         ))}
       </ol>
+      <ChartResultBanner probe={probe} answer={answer} />
     </div>
   );
 }
