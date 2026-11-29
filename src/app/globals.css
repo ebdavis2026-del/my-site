@@ -130,44 +130,143 @@ body {
   color: #2a3544;
 }
 
-/* One shared chart surface so cards + plot areas match. */
+/* Chart cards: dark hex-mesh slide look (Arial labels, light ink). */
 :root {
-  /* Same blue as the graded numbers table (bg-surface / theme.surface). */
-  --capstone-chart-bg: #f4f8fb;
+  --capstone-chart-bg: rgba(2, 8, 24, 0.42);
+  --capstone-legend-bg: rgba(8, 28, 58, 0.88);
+  --capstone-chart-ink: #e8f1ff;
+  --capstone-chart-muted: #9db4d4;
+  /* Same meanings as src/lib/capstone-colors.ts */
+  --capstone-shop-1: #00b050;
+  --capstone-shop-2: #0066ff;
+  --capstone-average: #ff9900;
+  --capstone-accent-pink: #f9a8d4;
+  --capstone-accent-red: #dc2626;
+  --capstone-frame-magenta: #c2185b;
+  --capstone-path-pink: #f472b6;
+  --capstone-path-green: #4ade80;
+  --capstone-path-green-text: #86efac;
 }
 
 .capstone-chart {
-  background-color: var(--capstone-chart-bg);
-  border: 3px solid #0a0a0a;
-  box-shadow: none;
+  position: relative;
+  overflow: hidden;
+  color: var(--capstone-chart-ink);
+  background-color: #020818;
+  background-image:
+    linear-gradient(180deg, rgba(2, 8, 24, 0.28), rgba(2, 8, 24, 0.12)),
+    url("/images/capstone/hex-mesh.jpg");
+  background-size: cover;
+  background-position: center bottom;
+  /* Outside frame only — does not draw into chart content. */
+  border: 5px solid var(--capstone-frame-magenta);
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+.capstone-chart svg,
+.capstone-chart svg text,
+.capstone-chart-legend {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Light labels over the dark mesh; leave accent fills (amber/green/etc.).
+   DAGs keep dark ink on light node boxes — see .capstone-dag below. */
+.capstone-chart:not(.capstone-dag) svg text[fill="#0f172a"],
+.capstone-chart:not(.capstone-dag) svg text[fill="#111827"],
+.capstone-chart:not(.capstone-dag) svg text[fill="#1e293b"],
+.capstone-chart:not(.capstone-dag) svg text[fill="#334155"],
+.capstone-chart:not(.capstone-dag) svg text[fill="#475569"],
+.capstone-chart:not(.capstone-dag) svg text[fill="#64748b"] {
+  fill: var(--capstone-chart-ink);
+}
+
+/* DAG: keep solid light node boxes + dark labels; lighten list text only. */
+.capstone-dag ol,
+.capstone-dag ol li,
+.capstone-dag ol span,
+.capstone-dag > p,
+.capstone-dag > p strong {
+  color: var(--capstone-chart-ink) !important;
+}
+
+/* Selected path list rows: pink frame + green words. */
+.capstone-dag ol li.capstone-dag-selected {
+  border: 3px solid var(--capstone-accent-pink);
+  background: rgba(249, 168, 212, 0.18);
+}
+
+.capstone-dag ol li.capstone-dag-selected,
+.capstone-dag ol li.capstone-dag-selected span {
+  color: var(--capstone-path-green-text) !important;
+}
+
+.capstone-dag svg text[fill="#0f172a"],
+.capstone-dag svg text[fill="#111827"],
+.capstone-dag svg text[fill="#000000"] {
+  fill: #000000 !important;
+}
+
+.capstone-chart svg > rect:first-child {
+  fill: var(--capstone-chart-bg);
 }
 
 .capstone-chart-legend {
-  /* Same surface as the plot so legend chips match what you see on the chart. */
-  background-color: var(--capstone-chart-bg);
-  border: 2px solid #0a0a0a;
+  background-color: var(--capstone-legend-bg);
+  border: 2px solid rgba(125, 211, 252, 0.45);
+  color: var(--capstone-chart-ink);
 }
 
-/* Recommended pick: soft blue wash + thin black frame. */
+.capstone-chart-legend p,
+.capstone-chart-legend span,
+.capstone-chart-legend li {
+  color: var(--capstone-chart-ink) !important;
+}
+
+.capstone-chart-legend .border-b {
+  border-color: rgba(125, 211, 252, 0.45) !important;
+}
+
+.capstone-chart > p,
+.capstone-chart .text-muted {
+  color: var(--capstone-chart-muted) !important;
+}
+
+/* Graded-numbers / how-built panels use the same chart frame + light ink. */
+.capstone-chart table,
+.capstone-chart th,
+.capstone-chart td,
+.capstone-chart ol,
+.capstone-chart ol li,
+.capstone-chart ol strong {
+  color: var(--capstone-chart-ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.capstone-chart table .border-line,
+.capstone-chart tr.border-b {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Recommended pick: light-red wash + high-contrast text. */
 .capstone-recommended {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(239, 246, 255, 0.95),
-    rgba(219, 234, 254, 0.7),
-    rgba(191, 219, 254, 0.45)
+    rgba(254, 242, 242, 0.98),
+    rgba(254, 202, 202, 0.88),
+    rgba(252, 165, 165, 0.7)
   );
-  border: 1px solid #0a0a0a;
-  box-shadow: 0 6px 18px -10px rgba(37, 99, 235, 0.35);
+  border: 3px solid #0a0a0a;
+  box-shadow: 0 6px 18px -10px rgba(248, 113, 113, 0.4);
 }
 
 .capstone-recommended__label {
-  color: #1d4ed8;
+  color: #b91c1c;
   letter-spacing: 0.14em;
 }
 
 .capstone-recommended__value {
-  color: #1e40af;
+  color: #111827;
 }
 
 .capstone-recommended__chip {
@@ -176,8 +275,8 @@ body {
   gap: 0.35rem;
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
-  background: rgba(191, 219, 254, 0.65);
-  color: #1d4ed8;
+  background: rgba(252, 165, 165, 0.55);
+  color: #b91c1c;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;

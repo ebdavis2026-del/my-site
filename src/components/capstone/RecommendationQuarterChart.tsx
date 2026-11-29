@@ -3,6 +3,14 @@ import {
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
 import {
+  CapstonePlotPanel,
+  PLOT_AXIS,
+  PLOT_GRID,
+  PLOT_INK,
+  PLOT_MUTED,
+} from "@/components/capstone/CapstonePlotPanel";
+import { CAPSTONE } from "@/lib/capstone-colors";
+import {
   draw,
   seededRandom,
   type CapstoneAnswer,
@@ -74,8 +82,8 @@ function linePath(
 }
 
 const SHOP_COLORS: Record<ShopNum, { daily: string; avg: string }> = {
-  1: { daily: "#0f766e", avg: "#b45309" },
-  2: { daily: "#1d4ed8", avg: "#b45309" },
+  1: { daily: CAPSTONE.shop1, avg: CAPSTONE.average },
+  2: { daily: CAPSTONE.shop2, avg: CAPSTONE.average },
 };
 
 function ShopVsPastChart({
@@ -154,10 +162,24 @@ function ShopVsPastChart({
         aria-label={`Shop ${shop} cars fixed per day compared with past cars fixed per day with Patrick (${fmt(pastPerDay)} ${unit}) over ${days} days`}
       >
         <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
-        <text x={padL} y={18} fontSize="13" fontWeight="600" fill="#0f172a">
+        <CapstonePlotPanel w={w} h={h} headerH={padT - 4} />
+        <text
+          x={w / 2}
+          y={18}
+          textAnchor="middle"
+          fontSize="13"
+          fontWeight="700"
+          fill={PLOT_INK}
+        >
           Shop {shop} cars fixed vs past cars fixed per day
         </text>
-        <text x={padL} y={34} fontSize="11" fill="#64748b">
+        <text
+          x={w / 2}
+          y={34}
+          textAnchor="middle"
+          fontSize="11"
+          fill={PLOT_MUTED}
+        >
           {dayColorLabel} dots = cars fixed per day with Patrick · Amber dashed
           = past cars fixed per day ({fmt(pastPerDay)} {unit})
         </text>
@@ -172,7 +194,7 @@ function ShopVsPastChart({
                 y1={yy}
                 x2={w - padR}
                 y2={yy}
-                stroke="#e2e8f0"
+                stroke={PLOT_GRID}
                 strokeWidth={1}
               />
               <text
@@ -180,7 +202,7 @@ function ShopVsPastChart({
                 y={yy + 4}
                 textAnchor="end"
                 fontSize="11"
-                fill="#475569"
+                fill={PLOT_MUTED}
               >
                 {fmt(v)}
               </text>
@@ -193,22 +215,22 @@ function ShopVsPastChart({
           y1={plotBottom}
           x2={w - padR}
           y2={plotBottom}
-          stroke="#94a3b8"
+          stroke={PLOT_AXIS}
         />
         <line
           x1={padL}
           y1={padT}
           x2={padL}
           y2={plotBottom}
-          stroke="#94a3b8"
+          stroke={PLOT_AXIS}
         />
         <text
-          x={16}
+          x={22}
           y={(padT + plotBottom) / 2}
           textAnchor="middle"
           fontSize="12"
-          fill="#334155"
-          transform={`rotate(-90 16 ${(padT + plotBottom) / 2})`}
+          fill={PLOT_MUTED}
+          transform={`rotate(-90 22 ${(padT + plotBottom) / 2})`}
         >
           cars fixed per day
         </text>
@@ -238,7 +260,7 @@ function ShopVsPastChart({
           </circle>
         ))}
 
-        <text x={padL} y={plotBottom + 22} fontSize="11" fill="#475569">
+        <text x={padL} y={plotBottom + 22} fontSize="11" fill={PLOT_MUTED}>
           Day 1
         </text>
         <text
@@ -246,7 +268,7 @@ function ShopVsPastChart({
           y={plotBottom + 22}
           textAnchor="end"
           fontSize="11"
-          fill="#475569"
+          fill={PLOT_MUTED}
         >
           Day {days}
         </text>
@@ -256,7 +278,7 @@ function ShopVsPastChart({
           textAnchor="middle"
           fontSize="12"
           fontWeight="600"
-          fill="#0f172a"
+          fill={PLOT_INK}
         >
           Scatter: this quarter&apos;s fixes vs past fixes at Shop {shop}
         </text>
@@ -401,10 +423,24 @@ function CompareAndRecommendChart({
         aria-label={`Compare Shop 1 and Shop 2 exclusive pairings over ${days} days. Recommendation: ${choice.label}.`}
       >
         <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
-        <text x={padL} y={18} fontSize="13" fontWeight="600" fill="#0f172a">
+        <CapstonePlotPanel w={w} h={h} headerH={padT - 4} />
+        <text
+          x={w / 2}
+          y={18}
+          textAnchor="middle"
+          fontSize="13"
+          fontWeight="700"
+          fill={PLOT_INK}
+        >
           Compare both choices — cars fixed per day (both shops)
         </text>
-        <text x={padL} y={34} fontSize="11" fill="#64748b">
+        <text
+          x={w / 2}
+          y={34}
+          textAnchor="middle"
+          fontSize="11"
+          fill={PLOT_MUTED}
+        >
           Green = Shop 1 there + Shop 2 away · Blue = Shop 2 there + Shop 1 away
         </text>
 
@@ -418,7 +454,7 @@ function CompareAndRecommendChart({
                 y1={yy}
                 x2={w - padR}
                 y2={yy}
-                stroke="#e2e8f0"
+                stroke={PLOT_GRID}
                 strokeWidth={1}
               />
               <text
@@ -426,7 +462,7 @@ function CompareAndRecommendChart({
                 y={yy + 4}
                 textAnchor="end"
                 fontSize="11"
-                fill="#475569"
+                fill={PLOT_MUTED}
               >
                 {fmt(v)}
               </text>
@@ -439,22 +475,22 @@ function CompareAndRecommendChart({
           y1={plotBottom}
           x2={w - padR}
           y2={plotBottom}
-          stroke="#94a3b8"
+          stroke={PLOT_AXIS}
         />
         <line
           x1={padL}
           y1={padT}
           x2={padL}
           y2={plotBottom}
-          stroke="#94a3b8"
+          stroke={PLOT_AXIS}
         />
         <text
-          x={16}
+          x={22}
           y={(padT + plotBottom) / 2}
           textAnchor="middle"
           fontSize="12"
-          fill="#334155"
-          transform={`rotate(-90 16 ${(padT + plotBottom) / 2})`}
+          fill={PLOT_MUTED}
+          transform={`rotate(-90 22 ${(padT + plotBottom) / 2})`}
         >
           cars fixed per day
         </text>
@@ -500,7 +536,7 @@ function CompareAndRecommendChart({
           opacity={0.7}
         />
 
-        <text x={padL} y={plotBottom + 22} fontSize="11" fill="#475569">
+        <text x={padL} y={plotBottom + 22} fontSize="11" fill={PLOT_MUTED}>
           Day 1
         </text>
         <text
@@ -508,7 +544,7 @@ function CompareAndRecommendChart({
           y={plotBottom + 22}
           textAnchor="end"
           fontSize="11"
-          fill="#475569"
+          fill={PLOT_MUTED}
         >
           Day {days}
         </text>
@@ -518,7 +554,7 @@ function CompareAndRecommendChart({
           textAnchor="middle"
           fontSize="12"
           fontWeight="600"
-          fill="#0f172a"
+          fill={PLOT_INK}
         >
           Thicker line = recommended choice · dashed = this quarter&apos;s mean
         </text>

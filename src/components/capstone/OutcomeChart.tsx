@@ -3,9 +3,15 @@ import {
   ChartWithLegend,
   collectiveResultLine,
 } from "@/components/capstone/ChartResultBanner";
+import {
+  CapstonePlotPanel,
+  PLOT_AXIS,
+  PLOT_INK,
+  PLOT_MUTED,
+} from "@/components/capstone/CapstonePlotPanel";
+import { CAPSTONE, colorForOption } from "@/lib/capstone-colors";
 import type { CapstoneAnswer, CapstoneProbe } from "@/lib/capstone-helpers";
 
-const COLORS = ["#0f766e", "#1d4ed8"];
 const BINS = 40;
 
 /**
@@ -26,7 +32,7 @@ export function OutcomeChart({
   const options = probe.candidates.map((c, i) => ({
     id: c.id,
     label: c.label,
-    color: COLORS[i % COLORS.length],
+    color: colorForOption(c.id, i),
     recommended: c.id === answer.action,
     values: series[c.id] ?? [],
   }));
@@ -82,13 +88,13 @@ export function OutcomeChart({
           })),
           {
             label: "Below floor",
-            color: "#fecaca",
-            borderColor: "#f87171",
+            color: CAPSTONE.shortfall,
+            borderColor: CAPSTONE.shortfallEdge,
             mark: "swatch" as const,
           },
           {
             label: `Need ${fmt(limit)}`,
-            color: "#b91c1c",
+            color: CAPSTONE.need,
             mark: "dashed" as const,
           },
         ]}
@@ -100,6 +106,7 @@ export function OutcomeChart({
         aria-label={`Histograms of ${all.length / options.length} simulated results per option, with shortfall floor at ${fmt(limit)} ${unit}`}
       >
         <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
+        <CapstonePlotPanel w={w} h={h} headerH={padT - 12} />
 
         {/* Shared limit line through both panels */}
         <line
@@ -107,7 +114,7 @@ export function OutcomeChart({
           y1={padT - 8}
           x2={limitX}
           y2={h - padB + 8}
-          stroke="#b91c1c"
+          stroke={CAPSTONE.need}
           strokeWidth={1.5}
           strokeDasharray="5 4"
         />
@@ -115,7 +122,7 @@ export function OutcomeChart({
           x={Math.min(limitX + 6, w - padR - 4)}
           y={18}
           fontSize="12"
-          fill="#b91c1c"
+          fill={CAPSTONE.need}
           fontWeight="600"
         >
           need {fmt(limit)} {unit}
@@ -132,12 +139,12 @@ export function OutcomeChart({
                 x={padL}
                 y={top - 6}
                 fontSize="13"
-                fill={opt.recommended ? "#1d4ed8" : "#0f172a"}
+                fill={opt.color}
                 fontWeight="600"
               >
                 {opt.label}
                 {opt.recommended ? " — recommended" : ""}
-                <tspan fill="#64748b" fontWeight="400">
+                <tspan fill={PLOT_MUTED} fontWeight="400">
                   {" "}
                   · {opt.values.length.toLocaleString("en-US")} runs
                 </tspan>
@@ -148,7 +155,7 @@ export function OutcomeChart({
                 y1={base}
                 x2={w - padR}
                 y2={base}
-                stroke="#cbd5e1"
+                stroke={PLOT_AXIS}
                 strokeWidth={1}
               />
 
@@ -166,8 +173,8 @@ export function OutcomeChart({
                     y={base - bh}
                     width={bw}
                     height={bh}
-                    fill={below ? "#fecaca" : opt.color}
-                    opacity={below ? 0.85 : 0.75}
+                    fill={below ? CAPSTONE.shortfall : opt.color}
+                    opacity={below ? 0.9 : 0.92}
                   />
                 );
               })}
@@ -186,14 +193,14 @@ export function OutcomeChart({
                 y1={h - padB + 8}
                 x2={xx}
                 y2={h - padB + 14}
-                stroke="#94a3b8"
+                stroke={PLOT_AXIS}
               />
               <text
                 x={xx}
                 y={h - 12}
                 textAnchor="middle"
                 fontSize="11"
-                fill="#64748b"
+                fill={PLOT_INK}
               >
                 {fmt(v)}
               </text>

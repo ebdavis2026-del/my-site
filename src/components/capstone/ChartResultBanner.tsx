@@ -91,11 +91,11 @@ export function OptionCompareBoxes({
         </p>
         <p className="capstone-recommended__value mt-2 text-2xl font-bold tabular-nums">
           {typical.toLocaleString("en-US")}
-          <span className="ml-2 text-sm font-semibold text-[#1d4ed8]/70">
+          <span className="ml-2 text-sm font-semibold text-[#b91c1c]">
             {unit} typical
           </span>
         </p>
-        <p className="mt-1 text-sm leading-snug text-[#1e40af]/80">
+        <p className="mt-1 text-sm leading-snug text-[#111827">
           Likely {low.toLocaleString("en-US")}–{high.toLocaleString("en-US")} ·
           falls short {shortIn100} in 100 · beats {other.label} in {beatsIn100}{" "}
           of 100
@@ -132,9 +132,7 @@ export type ChartLegendItem = {
   borderColor?: string;
   /** solid line, dashed line, filled swatch, or open circle */
   mark?: "solid" | "dashed" | "swatch" | "dot";
-  /** Soft blue highlight when this mark is the recommended choice. */
-  recommended?: boolean;
-};
+  };
 
 function LegendMark({ item }: { item: ChartLegendItem }) {
   const mark = item.mark ?? "solid";
@@ -153,11 +151,11 @@ function LegendMark({ item }: { item: ChartLegendItem }) {
   if (mark === "dot") {
     return (
       <span
-        className="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full"
+        className="mt-0.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full"
         style={{
           background: item.color,
           boxShadow: item.borderColor
-            ? `inset 0 0 0 1px ${item.borderColor}`
+            ? `0 0 0 1.5px ${item.borderColor}`
             : undefined,
         }}
         aria-hidden
@@ -192,40 +190,15 @@ export function ChartLegend({ items }: { items: ChartLegendItem[] }) {
       className="capstone-chart-legend w-full shrink-0 rounded px-2.5 py-2 sm:w-[9.5rem]"
       aria-label="Chart legend"
     >
-      <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#64748b]">
+      <p className="border-b border-[#0a0a0a] pb-1 text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#0b2545]">
         Legend
       </p>
       <ul className="mt-1.5 space-y-1.5">
         {items.map((item) => (
-          <li
-            key={item.label}
-            className={
-              item.recommended
-                ? "capstone-recommended rounded px-1.5 py-1"
-                : "px-0.5"
-            }
-          >
-            <span className="flex items-start gap-1.5 text-[10px] leading-snug text-[#334155]">
+          <li key={item.label} className="px-0.5">
+            <span className="flex items-start gap-1.5 text-[12px] leading-snug text-[#334155]">
               <LegendMark item={item} />
-              <span className="min-w-0">
-                <span
-                  className={
-                    item.recommended
-                      ? "capstone-recommended__value font-semibold"
-                      : "font-medium"
-                  }
-                >
-                  {item.label}
-                </span>
-                {item.recommended ? (
-                  <span className="mt-1 inline-flex items-center gap-1">
-                    <RecommendedIcon size="sm" />
-                    <span className="capstone-recommended__chip !px-1.5 !py-0 !text-[8px]">
-                      Pick
-                    </span>
-                  </span>
-                ) : null}
-              </span>
+              <span className="min-w-0 font-medium">{item.label}</span>
             </span>
           </li>
         ))}
@@ -234,18 +207,32 @@ export function ChartLegend({ items }: { items: ChartLegendItem[] }) {
   );
 }
 
-/** Chart on the left, compact legend box on the right (stacks on small screens). */
+/** Chart + legend; optional recommendation sits separate (not in the legend). */
 export function ChartWithLegend({
   children,
   items,
+  recommendedLabel,
 }: {
   children: ReactNode;
   items: ChartLegendItem[];
+  /** Shown in its own row under the chart — never inside the legend. */
+  recommendedLabel?: string;
 }) {
   return (
-    <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
-      <div className="min-w-0 flex-1">{children}</div>
-      <ChartLegend items={items} />
+    <div className="mt-2 flex flex-col gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
+        <div className="min-w-0 flex-1">{children}</div>
+        <ChartLegend items={items} />
+      </div>
+      {recommendedLabel ? (
+        <p className="capstone-recommended inline-flex w-fit items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-semibold text-[#111827]">
+          <RecommendedIcon size="sm" />
+          <span className="capstone-recommended__label !tracking-[0.08em]">
+            Recommended
+          </span>
+          <span className="capstone-recommended__value">{recommendedLabel}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -274,16 +261,16 @@ export function ChartResultHeader({
       id={id}
       className={
         embedded
-          ? "mb-4 border-b border-[#0b2545] pb-4 text-left"
-          : "mb-4 scroll-mt-8 capstone-chart px-5 py-4 text-left shadow-sm"
+          ? "mb-4 -mx-4 -mt-4 text-left"
+          : "mb-4 scroll-mt-8 overflow-hidden rounded-md border-[3px] border-[#0a0a0a] text-left shadow-sm"
       }
     >
-      <h3 className="text-lg font-bold leading-snug text-[#0b2545] sm:text-xl">
-        <span className="mr-1.5">Result:</span>
-        <span className="font-semibold text-[#1e293b]">{result}</span>
+      <h3 className="border-y-[3px] border-white bg-[#0a254f] px-4 py-3 text-lg font-bold leading-snug !text-white shadow-[inset_0_0_0_2px_#0a0a0a] sm:text-xl">
+        <span className="mr-1.5 !text-white">Result:</span>
+        <span className="font-semibold !text-white">{result}</span>
       </h3>
       {compare ? (
-        <div className="mt-4">
+        <div className="mt-4 px-4">
           <OptionCompareBoxes probe={compare.probe} answer={compare.answer} />
         </div>
       ) : null}
@@ -320,7 +307,7 @@ export function ChartResultBanner({
 
   return (
     <div className="mt-3 capstone-chart px-4 py-3 text-[#0b2545] shadow-sm">
-      <p className="text-base font-bold">
+      <p className="text-base font-bold !text-white">
         Recommendation: {reader} should choose {choice.label}
       </p>
       <p className="mt-2 text-sm text-[#1e293b]">{recommendation}</p>

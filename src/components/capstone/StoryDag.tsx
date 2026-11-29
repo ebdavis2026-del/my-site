@@ -2,9 +2,13 @@ import {
   ChartResultHeader,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
+import { CapstonePlotPanel } from "@/components/capstone/CapstonePlotPanel";
 import type { CapstoneAnswer, CapstoneProbe } from "@/lib/capstone-helpers";
 
-const FLUO = "#2563eb";
+import { CAPSTONE } from "@/lib/capstone-colors";
+
+/** Pink outline — recommended path on the DAG diagram. */
+const FLUO = CAPSTONE.pathPink;
 const ARROW = "#475569";
 
 /**
@@ -177,7 +181,7 @@ export function StoryDag({
   const h = 790;
 
   const fill = (kind: Kind) =>
-    kind === "decision" ? "#fef9c3" : kind === "outcome" ? "#e0e7ff" : "#e0f2fe";
+    kind === "decision" ? "#fffbeb" : kind === "outcome" ? "#ffffff" : "#f0f9ff";
   const stroke = (kind: Kind) =>
     kind === "decision" ? "#a16207" : kind === "outcome" ? "#3730a3" : "#0369a1";
 
@@ -195,7 +199,7 @@ export function StoryDag({
   }
 
   function boxLines(n: Node): string[] {
-    const head = `${n.num}. ${n.short}`;
+    const head = n.short;
     if (head.length <= 14) return [head];
     const words = head.split(" ");
     const mid = Math.ceil(words.length / 2);
@@ -210,7 +214,7 @@ export function StoryDag({
   return (
     <div
       id="causal-story-dag"
-      className="mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
+      className="capstone-dag mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
     >
       <ChartResultHeader
         result={
@@ -265,6 +269,7 @@ export function StoryDag({
               <path d="M 0 0 L 10 5 L 0 10 z" fill={ARROW} />
             </marker>
           </defs>
+          <CapstonePlotPanel w={w} h={h} variant="dag" />
 
           <text
             x={360}
@@ -272,7 +277,7 @@ export function StoryDag({
             textAnchor="middle"
             fontSize="13"
             fontWeight="700"
-            fill="#92400e"
+            fill="#b91c1c"
           >
             exclusive ↓
           </text>
@@ -335,7 +340,7 @@ export function StoryDag({
                       rx={6}
                       fill="none"
                       stroke={FLUO}
-                      strokeWidth={3}
+                      strokeWidth={5}
                     />
                   ) : (
                     <circle
@@ -344,7 +349,7 @@ export function StoryDag({
                       r={n.hw + 4}
                       fill="none"
                       stroke={FLUO}
-                      strokeWidth={3}
+                      strokeWidth={5}
                     />
                   )
                 ) : null}
@@ -376,7 +381,7 @@ export function StoryDag({
                     textAnchor="middle"
                     fontSize="12"
                     fontWeight="800"
-                    fill="#1d4ed8"
+                    fill="#b91c1c"
                   >
                     REC
                   </text>
@@ -385,12 +390,15 @@ export function StoryDag({
                   <text
                     key={i}
                     x={n.x}
-                    y={n.y + (i - (lines.length - 1) / 2) * 14}
+                    y={n.y + (i - (lines.length - 1) / 2) * 16}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize="13"
-                    fontWeight="700"
-                    fill="#0f172a"
+                    fontSize="15"
+                    fontWeight="800"
+                    fill="#000000"
+                    stroke="#ffffff"
+                    strokeWidth={3}
+                    paintOrder="stroke fill"
                   >
                     {line}
                   </text>
@@ -401,20 +409,14 @@ export function StoryDag({
         </svg>
       </ChartWithLegend>
 
-      <ol className="mt-4 list-none space-y-2 text-sm text-[#0f172a]">
+      <ol className="mt-4 list-none space-y-2 text-base text-[#0f172a]">
         {nodes.map((n) => {
           const onPath = recommendedPath.has(n.id);
           return (
             <li
               key={n.id}
-              className={onPath ? "rounded px-2 py-1" : undefined}
-              style={
-                onPath
-                  ? {
-                      boxShadow: `0 0 0 3px ${FLUO}`,
-                      background: "rgba(37, 99, 235, 0.08)",
-                    }
-                  : undefined
+              className={
+                onPath ? "capstone-dag-selected rounded px-2 py-1" : undefined
               }
             >
               <span className="font-semibold">{n.num}.</span> {n.plain}
@@ -423,7 +425,7 @@ export function StoryDag({
         })}
       </ol>
 
-      <p className="mt-3 max-w-prose text-sm text-[#0f172a]">
+      <p className="mt-3 max-w-prose text-base text-[#0f172a]">
         Trace the recommendation: follow the blue outline from
         box <strong>1</strong> through the {choiceLabel} branch (boxes{" "}
         {pathNums.join(", ")}) all the way to the 3,660 check.

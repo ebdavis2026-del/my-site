@@ -5,16 +5,24 @@ import {
   type CapstoneProbe,
   type Row,
 } from "@/lib/capstone-helpers";
+import { CAPSTONE } from "@/lib/capstone-colors";
 import {
   ChartResultHeader,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
+import {
+  CapstonePlotPanel,
+  PLOT_AXIS,
+  PLOT_GRID,
+  PLOT_INK,
+  PLOT_MUTED,
+} from "@/components/capstone/CapstonePlotPanel";
 
 type PairId = "shop-1-choice" | "shop-2-choice";
 
 const COLORS: Record<PairId, string> = {
-  "shop-1-choice": "#0f766e",
-  "shop-2-choice": "#1d4ed8",
+  "shop-1-choice": CAPSTONE.shop1,
+  "shop-2-choice": CAPSTONE.shop2,
 };
 
 const LABELS: Record<PairId, string> = {
@@ -27,7 +35,7 @@ const PAST_PARTS: Record<PairId, [string, string]> = {
   "shop-2-choice": ["shop-2-with", "shop-1-without"],
 };
 
-const REF_COLOR = "#b45309";
+const REF_COLOR = CAPSTONE.average;
 
 function average(values: number[]): number {
   if (values.length === 0) return 0;
@@ -185,10 +193,24 @@ function PairLineChart({
         aria-label={title}
       >
         <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
-        <text x={padL} y={18} fontSize="13" fontWeight="600" fill="#0f172a">
+        <CapstonePlotPanel w={w} h={h} headerH={padT - 4} />
+        <text
+          x={w / 2}
+          y={18}
+          textAnchor="middle"
+          fontSize="13"
+          fontWeight="700"
+          fill={PLOT_INK}
+        >
           {title}
         </text>
-        <text x={padL} y={34} fontSize="11" fill="#64748b">
+        <text
+          x={w / 2}
+          y={34}
+          textAnchor="middle"
+          fontSize="11"
+          fill={PLOT_MUTED}
+        >
           {subtitle}
         </text>
 
@@ -202,7 +224,7 @@ function PairLineChart({
                 y1={yy}
                 x2={w - padR}
                 y2={yy}
-                stroke="#e2e8f0"
+                stroke={PLOT_GRID}
                 strokeWidth={1}
               />
               <text
@@ -210,7 +232,7 @@ function PairLineChart({
                 y={yy + 4}
                 textAnchor="end"
                 fontSize="11"
-                fill="#475569"
+                fill={PLOT_MUTED}
               >
                 {fmt(v)}
               </text>
@@ -223,22 +245,22 @@ function PairLineChart({
           y1={plotBottom}
           x2={w - padR}
           y2={plotBottom}
-          stroke="#94a3b8"
+          stroke={PLOT_AXIS}
         />
         <line
           x1={padL}
           y1={padT}
           x2={padL}
           y2={plotBottom}
-          stroke="#94a3b8"
+          stroke={PLOT_AXIS}
         />
         <text
-          x={16}
+          x={22}
           y={(padT + plotBottom) / 2}
           textAnchor="middle"
           fontSize="12"
-          fill="#334155"
-          transform={`rotate(-90 16 ${(padT + plotBottom) / 2})`}
+          fill={PLOT_MUTED}
+          transform={`rotate(-90 22 ${(padT + plotBottom) / 2})`}
         >
           cars fixed per day
         </text>
@@ -298,7 +320,7 @@ function PairLineChart({
           );
         })}
 
-        <text x={padL} y={plotBottom + 22} fontSize="11" fill="#475569">
+        <text x={padL} y={plotBottom + 22} fontSize="11" fill={PLOT_MUTED}>
           Day 1
         </text>
         <text
@@ -306,7 +328,7 @@ function PairLineChart({
           y={plotBottom + 22}
           textAnchor="end"
           fontSize="11"
-          fill="#475569"
+          fill={PLOT_MUTED}
         >
           Day {days}
         </text>
@@ -316,7 +338,7 @@ function PairLineChart({
           textAnchor="middle"
           fontSize="12"
           fontWeight="600"
-          fill="#0f172a"
+          fill={PLOT_INK}
         >
           {isScatter
             ? "Each dot = one day · amber dashed = reference"
@@ -401,8 +423,8 @@ function ExclusiveTrio({
 
   return (
     <div className={isPast ? undefined : "mt-12 border-t-2 border-[#0b2545] pt-2"}>
-      <h2 className="mt-8 text-2xl font-bold">
-        Exclusive pairings {heading}
+      <h2 className="mt-8 border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+        {isPast ? "Exclusive Pairings vs. Past" : "Exclusive Pairings vs. Average"}
       </h2>
       <p className="mt-2 max-w-prose text-muted">
         Three {isScatter ? "scatter" : "line"} charts: (1) Shop 1 there + Shop
@@ -483,8 +505,9 @@ function ExclusiveTrio({
         kind={isScatter ? "scatter" : "line"}
       />
       <p className="mt-2 text-center text-sm text-[#64748b]">
-        Chart 1 {isPast ? "past" : "average"} ≈ {fmt(ref1)} {unit}/day · Chart
-        2 {isPast ? "past" : "average"} ≈ {fmt(ref2)} {unit}/day
+        Chart 1 (Shop 1 pairing) {isPast ? "past" : "average"} ≈ {fmt(ref1)}{" "}
+        {unit}/day · Chart 2 (Shop 2 pairing) {isPast ? "past" : "average"} ≈{" "}
+        {fmt(ref2)} {unit}/day
       </p>
     </div>
   );

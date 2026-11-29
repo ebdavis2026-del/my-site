@@ -1,9 +1,11 @@
 import type { CapstoneAnswer, CapstoneProbe, DagNode } from "@/lib/capstone-helpers";
+import { CAPSTONE } from "@/lib/capstone-colors";
 import {
   ChartResultBanner,
   ChartResultHeader,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
+import { CapstonePlotPanel } from "@/components/capstone/CapstonePlotPanel";
 
 type Pos = { x: number; y: number; w: number; h: number; cx: number; cy: number };
 
@@ -66,18 +68,17 @@ function shortName(n: DagNode): string {
   return words.length > 28 ? `${words.slice(0, 26)}…` : words;
 }
 
-function boxLines(num: number, n: DagNode): string[] {
+function boxLines(n: DagNode): string[] {
   const name = shortName(n);
-  const head = `${num}. ${name}`;
   const lines: string[] = [];
-  if (head.length <= 22) {
-    lines.push(head);
+  if (name.length <= 22) {
+    lines.push(name);
   } else {
     const parts = name.split(", ");
     if (parts.length === 2) {
-      lines.push(`${num}. ${parts[0]},`, parts[1]);
+      lines.push(`${parts[0]},`, parts[1]);
     } else {
-      const words = head.split(" ");
+      const words = name.split(" ");
       const mid = Math.ceil(words.length / 2);
       lines.push(words.slice(0, mid).join(" "), words.slice(mid).join(" "));
     }
@@ -188,12 +189,12 @@ export function RecipeDag({
   const edges = probe.dag.edges;
   const rows = orderRows(probe);
 
-  const boxW = 148;
-  const boxH = 56;
+  const boxW = 156;
+  const boxH = 64;
   const gapX = 14;
   const gapY = 58;
-  const padX = 24;
-  const padTop = 20;
+  const padX = 36;
+  const padTop = 36;
   const padBottom = 36;
   const slotCount = Math.max(rows[0].length, rows[1].length, 1);
   const slotW = boxW + gapX;
@@ -286,17 +287,17 @@ export function RecipeDag({
   }
 
   const fillFor = (n: DagNode) => {
-    if (n.repeat === "result") return "#ffedd5";
+    if (n.repeat === "result") return "#fff7ed";
     if (n.repeat === "once") {
       if (typeof n.basedOn === "number" && n.basedOn < THIN_DAYS) {
-        return "#fef3c7";
+        return "#fef9c3";
       }
-      return "#ecfeff";
+      return "#ffffff";
     }
-    return "#e0e7ff";
+    return "#eef2ff";
   };
   const strokeFor = (n: DagNode) => {
-    if (n.repeat === "result") return "#c2410c";
+    if (n.repeat === "result") return "#b91c1c";
     if (n.repeat === "once") {
       if (typeof n.basedOn === "number" && n.basedOn < THIN_DAYS) {
         return "#b45309";
@@ -342,7 +343,7 @@ export function RecipeDag({
       id="recipe-dag-result"
       data-capstone="dag"
       data-nodes={nodes.length}
-      className="mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
+      className="capstone-dag mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
     >
       <ChartResultHeader
         result={
@@ -366,12 +367,6 @@ export function RecipeDag({
             mark: "swatch",
           },
           {
-            label: "Thin evidence",
-            color: "#fef3c7",
-            borderColor: "#b45309",
-            mark: "swatch",
-          },
-          {
             label: "Daily",
             color: "#e0e7ff",
             borderColor: "#3730a3",
@@ -380,13 +375,13 @@ export function RecipeDag({
           {
             label: "Quarter total",
             color: "#ffedd5",
-            borderColor: "#c2410c",
+            borderColor: "#b91c1c",
             mark: "swatch",
           },
           {
             label: "Recommended path outline",
             color: "#475569",
-            borderColor: "#2563eb",
+            borderColor: CAPSTONE.pathPink,
             mark: "solid",
           },
         ]}
@@ -410,6 +405,7 @@ export function RecipeDag({
               <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
             </marker>
           </defs>
+          <CapstonePlotPanel w={w} h={h} variant="dag" />
 
           {/* Every edge uses the same slate arrow; recommended path gets a fluorescent outline. */}
           {edges.map(([from, to], i) => {
@@ -430,7 +426,7 @@ export function RecipeDag({
                   <path
                     d={d}
                     fill="none"
-                    stroke="#2563eb"
+                    stroke={CAPSTONE.pathPink}
                     strokeWidth={8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -451,7 +447,7 @@ export function RecipeDag({
             const p = pos.get(n.id);
             if (!p) return null;
             const num = numberOf.get(n.id) ?? 0;
-            const lines = boxLines(num, n);
+            const lines = boxLines(n);
             const onPath = recommendedPath.has(n.id);
             const isRecResult = n.id === recommendedResult?.id;
             const thin =
@@ -463,7 +459,7 @@ export function RecipeDag({
                     onPath ? " — on the recommended path" : ""
                   }`}
                 </title>
-                {/* Blue outline around recommended-path boxes. */}
+                {/* Green outline around recommended-path boxes. */}
                 {onPath ? (
                   <rect
                     x={p.x - 5}
@@ -472,8 +468,8 @@ export function RecipeDag({
                     height={p.h + 10}
                     rx={11}
                     fill="none"
-                    stroke="#2563eb"
-                    strokeWidth={5}
+                    stroke={CAPSTONE.pathPink}
+                    strokeWidth={7}
                   />
                 ) : null}
                 <rect
@@ -489,11 +485,11 @@ export function RecipeDag({
                 {isRecResult ? (
                   <text
                     x={p.x + p.w - 6}
-                    y={p.y + 12}
+                    y={p.y + 14}
                     textAnchor="end"
-                    fontSize="9"
+                    fontSize="11"
                     fontWeight="800"
-                    fill="#1d4ed8"
+                    fill="#b91c1c"
                   >
                     REC
                   </text>
@@ -502,14 +498,17 @@ export function RecipeDag({
                   <text
                     key={li}
                     x={p.cx}
-                    y={p.cy + (li - (lines.length - 1) / 2) * 12}
+                    y={p.cy + (li - (lines.length - 1) / 2) * 16}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize={line.includes("days") ? "10" : "11"}
-                    fontWeight={thin && line.includes("days") ? "700" : "600"}
+                    fontSize={line.includes("days") ? "14" : "15"}
+                    fontWeight="800"
                     fill={
-                      thin && line.includes("days") ? "#b45309" : "#0f172a"
+                      thin && line.includes("days") ? "#92400e" : "#000000"
                     }
+                    stroke="#ffffff"
+                    strokeWidth={3}
+                    paintOrder="stroke fill"
                   >
                     {line}
                   </text>
@@ -520,7 +519,7 @@ export function RecipeDag({
         </svg>
       </ChartWithLegend>
 
-      <ol className="mt-4 list-none space-y-2 text-sm text-[#0f172a]">
+      <ol className="mt-4 list-none space-y-2 text-base text-[#0f172a]">
         {legend.map((item) => {
           const onPath = recommendedPath.has(item.id);
           const thin =
@@ -529,17 +528,7 @@ export function RecipeDag({
             <li
               key={item.num}
               className={
-                onPath
-                  ? "rounded px-2 py-1"
-                  : undefined
-              }
-              style={
-                onPath
-                  ? {
-                      boxShadow: "0 0 0 3px #2563eb",
-                      background: "rgba(37, 99, 235, 0.08)",
-                    }
-                  : undefined
+                onPath ? "capstone-dag-selected rounded px-2 py-1" : undefined
               }
             >
               <span className="font-semibold">{item.num}.</span> {item.plain}
@@ -554,7 +543,7 @@ export function RecipeDag({
       </ol>
 
       {resultNum != null ? (
-        <p className="mt-3 max-w-prose text-sm text-[#0f172a]">
+        <p className="mt-3 max-w-prose text-base text-[#0f172a]">
           Trace the recommendation: start at box{" "}
           <strong>
             {resultNum} ({choiceLabel} total)
