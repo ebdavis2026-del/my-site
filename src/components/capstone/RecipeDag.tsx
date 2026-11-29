@@ -346,7 +346,7 @@ export function RecipeDag({
     >
       <ChartResultHeader
         result={
-          `both options stay readable; fluorescent green outline marks the full recommended path for ${choiceLabel}` +
+          `both options stay readable; blue outline marks the full recommended path for ${choiceLabel}` +
           (resultNum != null
             ? ` — from averages down through days into box ${resultNum}`
             : "") +
@@ -386,7 +386,7 @@ export function RecipeDag({
           {
             label: "Recommended path outline",
             color: "#475569",
-            borderColor: "#39ff14",
+            borderColor: "#2563eb",
             mark: "solid",
           },
         ]}
@@ -430,7 +430,7 @@ export function RecipeDag({
                   <path
                     d={d}
                     fill="none"
-                    stroke="#39ff14"
+                    stroke="#2563eb"
                     strokeWidth={8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -463,7 +463,7 @@ export function RecipeDag({
                     onPath ? " — on the recommended path" : ""
                   }`}
                 </title>
-                {/* Fluorescent green outline around recommended-path boxes. */}
+                {/* Blue outline around recommended-path boxes. */}
                 {onPath ? (
                   <rect
                     x={p.x - 5}
@@ -472,7 +472,7 @@ export function RecipeDag({
                     height={p.h + 10}
                     rx={11}
                     fill="none"
-                    stroke="#39ff14"
+                    stroke="#2563eb"
                     strokeWidth={5}
                   />
                 ) : null}
@@ -493,7 +493,7 @@ export function RecipeDag({
                     textAnchor="end"
                     fontSize="9"
                     fontWeight="800"
-                    fill="#15803d"
+                    fill="#1d4ed8"
                   >
                     REC
                   </text>
@@ -536,8 +536,8 @@ export function RecipeDag({
               style={
                 onPath
                   ? {
-                      boxShadow: "0 0 0 3px #39ff14",
-                      background: "rgba(57, 255, 20, 0.08)",
+                      boxShadow: "0 0 0 3px #2563eb",
+                      background: "rgba(37, 99, 235, 0.08)",
                     }
                   : undefined
               }
@@ -559,7 +559,7 @@ export function RecipeDag({
           <strong>
             {resultNum} ({choiceLabel} total)
           </strong>
-          , follow the fluorescent green outline all the way up through boxes{" "}
+          , follow the blue outline all the way up through boxes{" "}
           {pathNums.join(", ")} (days → averages).
           {thinOnPath.length > 0 ? (
             <>

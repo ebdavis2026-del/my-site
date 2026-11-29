@@ -132,39 +132,42 @@ body {
 
 /* One shared chart surface so cards + plot areas match. */
 :root {
-  --capstone-chart-bg: #f6f4ef;
+  /* Same blue as the graded numbers table (bg-surface / theme.surface). */
+  --capstone-chart-bg: #f4f8fb;
 }
 
 .capstone-chart {
   background-color: var(--capstone-chart-bg);
   border: 3px solid #0a0a0a;
+  box-shadow: none;
 }
 
 .capstone-chart-legend {
+  /* Same surface as the plot so legend chips match what you see on the chart. */
   background-color: var(--capstone-chart-bg);
   border: 2px solid #0a0a0a;
 }
 
-/* Recommended pick: soft mint wash — lively but faint. */
+/* Recommended pick: soft blue wash + thin black frame. */
 .capstone-recommended {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(236, 253, 245, 0.92),
-    rgba(209, 250, 229, 0.55),
-    rgba(167, 243, 208, 0.35)
+    rgba(239, 246, 255, 0.95),
+    rgba(219, 234, 254, 0.7),
+    rgba(191, 219, 254, 0.45)
   );
-  border: 3px solid #0a0a0a;
-  box-shadow: 0 6px 18px -10px rgba(16, 185, 129, 0.35);
+  border: 1px solid #0a0a0a;
+  box-shadow: 0 6px 18px -10px rgba(37, 99, 235, 0.35);
 }
 
 .capstone-recommended__label {
-  color: #047857;
+  color: #1d4ed8;
   letter-spacing: 0.14em;
 }
 
 .capstone-recommended__value {
-  color: #065f46;
+  color: #1e40af;
 }
 
 .capstone-recommended__chip {
@@ -173,8 +176,8 @@ body {
   gap: 0.35rem;
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
-  background: rgba(167, 243, 208, 0.45);
-  color: #047857;
+  background: rgba(191, 219, 254, 0.65);
+  color: #1d4ed8;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;

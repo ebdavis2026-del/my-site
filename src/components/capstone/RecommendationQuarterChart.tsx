@@ -121,7 +121,7 @@ function ShopVsPastChart({
     ? Math.round((Math.abs(delta) / pastPerDay) * 100)
     : 0;
   const chartResult =
-    `this quarter's Shop ${shop} line averages about ${fmt(meanDaily)} ${unit}/day ` +
+    `this quarter's Shop ${shop} scatter averages about ${fmt(meanDaily)} ${unit}/day ` +
     `vs past ${fmt(pastPerDay)} ${unit}/day with Patrick` +
     (pastPerDay
       ? ` — about ${pct}% ${delta >= 0 ? "above" : "below"} past`
@@ -138,7 +138,7 @@ function ShopVsPastChart({
           {
             label: `Shop ${shop} / day`,
             color: colors.daily,
-            mark: "solid",
+            mark: "dot",
           },
           {
             label: `Past (${fmt(pastPerDay)} ${unit})`,
@@ -158,8 +158,8 @@ function ShopVsPastChart({
           Shop {shop} cars fixed vs past cars fixed per day
         </text>
         <text x={padL} y={34} fontSize="11" fill="#64748b">
-          {dayColorLabel} = cars fixed per day with Patrick · Amber dashed =
-          past cars fixed per day ({fmt(pastPerDay)} {unit})
+          {dayColorLabel} dots = cars fixed per day with Patrick · Amber dashed
+          = past cars fixed per day ({fmt(pastPerDay)} {unit})
         </text>
 
         {Array.from({ length: yTicks }, (_, i) => {
@@ -225,24 +225,12 @@ function ShopVsPastChart({
           <title>{`Shop ${shop} past cars fixed per day with Patrick: ${fmt(pastPerDay)} ${unit}`}</title>
         </line>
 
-        <path
-          d={linePath(daily, x, y)}
-          fill="none"
-          stroke={colors.daily}
-          strokeWidth={2.6}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          opacity={0.95}
-        >
-          <title>{`Shop ${shop} cars fixed per day with Patrick`}</title>
-        </path>
-
         {daily.map((v, i) => (
           <circle
             key={`d-${i}`}
             cx={x(i)}
             cy={y(v)}
-            r={2.4}
+            r={3}
             fill={colors.daily}
             opacity={0.9}
           >
@@ -270,14 +258,14 @@ function ShopVsPastChart({
           fontWeight="600"
           fill="#0f172a"
         >
-          Line vs past cars fixed per day at Shop {shop} with Patrick
+          Scatter: this quarter&apos;s fixes vs past fixes at Shop {shop}
         </text>
       </svg>
       </ChartWithLegend>
       <p className="mt-2 text-center text-sm text-[#64748b]">
         The amber line is past cars fixed per day at Shop {shop} when Patrick
-        was there (from history). The {shop === 1 ? "green" : "blue"} line is
-        cars fixed per day in one simulated quarter.
+        was there (from history). Each {shop === 1 ? "green" : "blue"} dot is
+        cars fixed on one day in a simulated quarter.
       </p>
     </div>
   );

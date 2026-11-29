@@ -91,11 +91,11 @@ export function OptionCompareBoxes({
         </p>
         <p className="capstone-recommended__value mt-2 text-2xl font-bold tabular-nums">
           {typical.toLocaleString("en-US")}
-          <span className="ml-2 text-sm font-semibold text-[#047857]/70">
+          <span className="ml-2 text-sm font-semibold text-[#1d4ed8]/70">
             {unit} typical
           </span>
         </p>
-        <p className="mt-1 text-sm leading-snug text-[#065f46]/80">
+        <p className="mt-1 text-sm leading-snug text-[#1e40af]/80">
           Likely {low.toLocaleString("en-US")}–{high.toLocaleString("en-US")} ·
           falls short {shortIn100} in 100 · beats {other.label} in {beatsIn100}{" "}
           of 100
@@ -132,7 +132,7 @@ export type ChartLegendItem = {
   borderColor?: string;
   /** solid line, dashed line, filled swatch, or open circle */
   mark?: "solid" | "dashed" | "swatch" | "dot";
-  /** Soft mint highlight when this mark is the recommended choice. */
+  /** Soft blue highlight when this mark is the recommended choice. */
   recommended?: boolean;
 };
 

@@ -114,6 +114,7 @@ function PairLineChart({
   recommendedId,
   result,
   compare,
+  kind = "line",
 }: {
   title: string;
   subtitle: string;
@@ -127,7 +128,10 @@ function PairLineChart({
   result?: string;
   /** Only on combined charts that show both options. */
   compare?: { probe: CapstoneProbe; answer: CapstoneAnswer };
+  /** "line" keeps connecting paths; "scatter" is dots only. */
+  kind?: "line" | "scatter";
 }) {
+  const isScatter = kind === "scatter";
   const allVals = [...series.flatMap((s) => s.values), refValue];
   const minY = Math.min(...allVals) * 0.95;
   const maxY = Math.max(...allVals) * 1.05;
@@ -164,7 +168,7 @@ function PairLineChart({
                 ? "Shop 1 pairing"
                 : "Shop 2 pairing",
             color: COLORS[s.id],
-            mark: "solid" as const,
+            mark: (isScatter ? "dot" : "solid") as "dot" | "solid",
             recommended: s.id === recommendedId,
           })),
           {
@@ -265,23 +269,25 @@ function PairLineChart({
           const thick = s.id === recommendedId;
           return (
             <g key={s.id}>
-              <path
-                d={linePath(s.values, x, y)}
-                fill="none"
-                stroke={COLORS[s.id]}
-                strokeWidth={thick ? 3 : 2.4}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                opacity={0.95}
-              >
-                <title>{LABELS[s.id]}</title>
-              </path>
+              {!isScatter ? (
+                <path
+                  d={linePath(s.values, x, y)}
+                  fill="none"
+                  stroke={COLORS[s.id]}
+                  strokeWidth={thick ? 3 : 2.4}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  opacity={0.95}
+                >
+                  <title>{LABELS[s.id]}</title>
+                </path>
+              ) : null}
               {s.values.map((v, i) => (
                 <circle
                   key={i}
                   cx={x(i)}
                   cy={y(v)}
-                  r={thick ? 2.6 : 2.2}
+                  r={isScatter ? (thick ? 3.4 : 2.8) : thick ? 2.6 : 2.2}
                   fill={COLORS[s.id]}
                   opacity={0.9}
                 >
@@ -312,7 +318,9 @@ function PairLineChart({
           fontWeight="600"
           fill="#0f172a"
         >
-          Solid line = exclusive pairing · amber dashed = reference
+          {isScatter
+            ? "Each dot = one day · amber dashed = reference"
+            : "Solid line = exclusive pairing · amber dashed = reference"}
         </text>
       </svg>
       </ChartWithLegend>
@@ -360,8 +368,11 @@ function ExclusiveTrio({
   answer?: CapstoneAnswer;
 }) {
   const isPast = mode === "past";
+  // Past comparison = scatter; average comparison = line charts.
+  const isScatter = mode === "past";
   const refName = isPast ? "past cars fixed per day" : "average per day";
   const heading = isPast ? "vs past" : "vs average per day";
+  const markWord = isScatter ? "scatter" : "line";
   const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
   const mean1 = average(pairs["shop-1-choice"]);
   const mean2 = average(pairs["shop-2-choice"]);
@@ -394,20 +405,25 @@ function ExclusiveTrio({
         Exclusive pairings {heading}
       </h2>
       <p className="mt-2 max-w-prose text-muted">
-        Three charts: (1) Shop 1 there + Shop 2 not there, (2) Shop 2 there +
-        Shop 1 not there, (3) both combined. Amber dashed = {refName}.
+        Three {isScatter ? "scatter" : "line"} charts: (1) Shop 1 there + Shop
+        2 not there, (2) Shop 2 there + Shop 1 not there, (3) both combined.
+        Amber dashed = {refName}.
       </p>
 
       <h3 className="mt-8 text-xl font-bold">
         Chart 1: Shop 1 there + Shop 2 not there {heading}
       </h3>
       <p className="mt-2 max-w-prose text-muted">
-        Green line = cars fixed per day if Patrick is at Shop 1 (Shop 2
+        Green {markWord} = cars fixed per day if Patrick is at Shop 1 (Shop 2
         without him). Amber dashed = {refName}.
       </p>
       <PairLineChart
         title={`Scenario 1 — Shop 1 there + Shop 2 not there (${heading})`}
-        subtitle={`Line = simulated exclusive pairing · dashed = ${refName}`}
+        subtitle={
+          isScatter
+            ? `Dots = simulated exclusive pairing · dashed = ${refName}`
+            : `Line = simulated exclusive pairing · dashed = ${refName}`
+        }
         days={pairs.days}
         series={[{ id: "shop-1-choice", values: pairs["shop-1-choice"] }]}
         refValue={ref1}
@@ -415,18 +431,23 @@ function ExclusiveTrio({
         unit={unit}
         recommendedId={recommendedId}
         result={result1}
+        kind={isScatter ? "scatter" : "line"}
       />
 
       <h3 className="mt-8 text-xl font-bold">
         Chart 2: Shop 2 there + Shop 1 not there {heading}
       </h3>
       <p className="mt-2 max-w-prose text-muted">
-        Blue line = cars fixed per day if Patrick is at Shop 2 (Shop 1 without
-        him). Amber dashed = {refName}.
+        Blue {markWord} = cars fixed per day if Patrick is at Shop 2 (Shop 1
+        without him). Amber dashed = {refName}.
       </p>
       <PairLineChart
         title={`Scenario 2 — Shop 2 there + Shop 1 not there (${heading})`}
-        subtitle={`Line = simulated exclusive pairing · dashed = ${refName}`}
+        subtitle={
+          isScatter
+            ? `Dots = simulated exclusive pairing · dashed = ${refName}`
+            : `Line = simulated exclusive pairing · dashed = ${refName}`
+        }
         days={pairs.days}
         series={[{ id: "shop-2-choice", values: pairs["shop-2-choice"] }]}
         refValue={ref2}
@@ -434,14 +455,16 @@ function ExclusiveTrio({
         unit={unit}
         recommendedId={recommendedId}
         result={result2}
+        kind={isScatter ? "scatter" : "line"}
       />
 
       <h3 className="mt-8 text-xl font-bold">
         Chart 3: both scenarios combined ({heading})
       </h3>
       <p className="mt-2 max-w-prose text-muted">
-        Green and blue lines together. Dashed line shows {refName} for the
-        Shop 1 pairing; Shop 2&apos;s value is noted below.
+        Green and blue {isScatter ? "dots" : "lines"} together. Dashed line
+        shows {refName} for the Shop 1 pairing; Shop 2&apos;s value is noted
+        below.
       </p>
       <PairLineChart
         title={`Both exclusive pairings (${heading})`}
@@ -457,6 +480,7 @@ function ExclusiveTrio({
         recommendedId={recommendedId}
         result={result3}
         compare={answer ? { probe, answer } : undefined}
+        kind={isScatter ? "scatter" : "line"}
       />
       <p className="mt-2 text-center text-sm text-[#64748b]">
         Chart 1 {isPast ? "past" : "average"} ≈ {fmt(ref1)} {unit}/day · Chart
@@ -467,8 +491,9 @@ function ExclusiveTrio({
 }
 
 /**
- * Two trios of exclusive-pairing line charts:
- *   first vs past cars fixed per day, then vs average per day.
+ * Two trios of exclusive-pairing charts:
+ *   first scatter charts vs past cars fixed per day,
+ *   then line charts vs average per day.
  */
 export function ExclusivePairScatter({
   probe,

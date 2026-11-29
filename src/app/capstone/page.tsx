@@ -161,9 +161,10 @@ export default async function CapstonePage() {
           Chart: cars fixed vs past cars fixed per day
         </h3>
         <p className="mt-2 max-w-prose text-muted">
-          Charts 1–2: each shop&apos;s cars fixed per day vs past cars fixed
-          per day with Patrick (from history). Chart 3: both exclusive choices
-          on one plot, with the recommendation called out.
+          Charts 1–2: scatter of each shop&apos;s cars fixed per day vs past
+          cars fixed per day with Patrick (from history). Chart 3: both
+          exclusive choices as lines on one plot, with the recommendation
+          called out.
         </p>
         <RecommendationQuarterChart probe={probe} answer={answer} />
 
@@ -216,8 +217,8 @@ export default async function CapstonePage() {
         <p className="mt-2 max-w-prose text-muted">
           {probe.limit.plain} First two history charts of the same{" "}
           {probe.history.length} dots — one with medians marked, then one with
-          averages. Then two sets of three line charts: exclusive pairings vs
-          past cars fixed per day, then the same three vs average per day.
+          averages. Then exclusive pairings: three scatter charts vs past cars
+          fixed per day, then three line charts vs average per day.
         </p>
         <HistoryChart probe={probe} answer={answer} />
         <ExclusivePairScatter probe={probe} answer={answer} />

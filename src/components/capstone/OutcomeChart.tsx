@@ -132,7 +132,7 @@ export function OutcomeChart({
                 x={padL}
                 y={top - 6}
                 fontSize="13"
-                fill={opt.recommended ? "#047857" : "#0f172a"}
+                fill={opt.recommended ? "#1d4ed8" : "#0f172a"}
                 fontWeight="600"
               >
                 {opt.label}
