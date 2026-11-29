@@ -162,6 +162,8 @@ function PairLineChart({
   const yTicks = 5;
   const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
   const refY = y(refValue);
+  const seriesColor =
+    series.length === 1 ? COLORS[series[0].id] : PLOT_INK;
 
   return (
     <div className="mt-4 rounded-lg capstone-chart p-4 shadow-md">
@@ -200,7 +202,7 @@ function PairLineChart({
           textAnchor="middle"
           fontSize="13"
           fontWeight="700"
-          fill={PLOT_INK}
+          fill={seriesColor}
         >
           {title}
         </text>
@@ -332,18 +334,30 @@ function PairLineChart({
         >
           Day {days}
         </text>
-        <text
-          x={padL + plotW / 2}
-          y={plotBottom + 40}
-          textAnchor="middle"
-          fontSize="12"
-          fontWeight="600"
-          fill={PLOT_INK}
-        >
-          {isScatter
-            ? "Each dot = one day · amber dashed = reference"
-            : "Solid line = exclusive pairing · amber dashed = reference"}
-        </text>
+        {series.length === 1 ? (
+          <text
+            x={padL + plotW / 2}
+            y={plotBottom + 40}
+            textAnchor="middle"
+            fontSize="12"
+            fontWeight="700"
+            fill={seriesColor}
+          >
+            {LABELS[series[0].id]}
+          </text>
+        ) : (
+          <text
+            x={padL + plotW / 2}
+            y={plotBottom + 40}
+            textAnchor="middle"
+            fontSize="12"
+            fontWeight="700"
+          >
+            <tspan fill={COLORS["shop-1-choice"]}>Shop 1 pairing</tspan>
+            <tspan fill={PLOT_MUTED}> · </tspan>
+            <tspan fill={COLORS["shop-2-choice"]}>Shop 2 pairing</tspan>
+          </text>
+        )}
       </svg>
       </ChartWithLegend>
     </div>

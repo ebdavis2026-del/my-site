@@ -145,11 +145,19 @@ export default async function CapstonePage() {
         <a href="#recipe-dag-result" className="text-accent underline">
           recipe DAG result
         </a>
+        {" · "}
+        <a href="#one-page-report" className="text-accent underline">
+          one-page report
+        </a>
       </p>
 
       <section className="mt-10">
         <p data-capstone="recommendation" className="mt-3 max-w-prose text-lg">
-          {recommendation}
+          {recommendation} The quarter total for {choice.label} adds{" "}
+          {withHim.shop}&apos;s days with him and {withoutHim.shop}&apos;s days
+          without him — both shops count every day. In an indented list that
+          total would sit under {withHim.shop} only and {withoutHim.shop} would
+          look like it does not matter; the recipe DAG shows both arrows.
         </p>
         <p className="mt-3 max-w-prose text-muted">{otherComparison}</p>
         {/* Side-by-side numbers for both shops. Graded data-capstone attrs
@@ -316,10 +324,12 @@ export default async function CapstonePage() {
           The Recipe DAG
         </h2>
         <p className="mt-2 max-w-prose text-muted">
-          One box per node and one arrow per edge. Top row averages sit above
-          their daily nodes; middle row is Shop 1 with him, Shop 2 without,
-          Shop 1 without, Shop 2 with; each total sits under the two days that
-          feed it, so no arrows cross. Backup:{" "}
+          One box per node and one arrow per edge — not an indented list. Boxes
+          are ordered so arrows do not cross: middle row left to right is Shop 1
+          with him, Shop 2 without him, Shop 1 without him, Shop 2 with him;
+          &quot;total if he works at Shop 1&quot; sits under the first two and
+          &quot;total if he works at Shop 2&quot; under the last two; the top
+          row mirrors that order, each average above its daily node. Backup:{" "}
           <a
             href="/images/capstone/recipe.png"
             className="text-accent underline"
@@ -335,6 +345,34 @@ export default async function CapstonePage() {
           </a>
           .
         </p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full max-w-2xl border-collapse text-left text-sm text-[#1f2937]">
+            <thead>
+              <tr className="border-b-2 border-[#1f2937]">
+                <th className="py-2 pr-4 font-extrabold">Domain</th>
+                <th className="py-2 pr-4 font-extrabold">Boxes</th>
+                <th className="py-2 pr-4 font-extrabold">Arrows</th>
+                <th className="py-2 font-extrabold">What the reader should see</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-[#d1d5db] align-top">
+                <td className="py-2 pr-4">{probe.domain}</td>
+                <td className="py-2 pr-4">
+                  {probe.dag.nodes.length} (4 averages, 4 daily, 2 totals)
+                </td>
+                <td className="py-2 pr-4">{probe.dag.edges.length}</td>
+                <td className="py-2">
+                  Each quarter total has two arrows in: one from each shop
+                  ({withHim.shop}&apos;s days with him and{" "}
+                  {withoutHim.shop}&apos;s days without him for the{" "}
+                  {choice.label} path). An indented list would park that total
+                  under one shop only; the drawing keeps both arrows visible.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <RecipeDag probe={probe} answer={answer} />
       </section>
 
@@ -353,7 +391,7 @@ export default async function CapstonePage() {
         <ExclusivePairScatter probe={probe} answer={answer} />
       </section>
 
-      <section className="mt-10">
+      <section id="histograms" className="mt-10 scroll-mt-8">
         <h2 className="border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
           Histograms: How the Two Options Compare
         </h2>
@@ -364,21 +402,210 @@ export default async function CapstonePage() {
           {unit}.
         </p>
         <OutcomeChart probe={probe} answer={answer} series={fullSeries} />
-        <div className="mt-8 max-w-prose text-base leading-relaxed text-[#1f2937]">
-          <h2 className="border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
-            Summary: Comparison and Conclusion
-          </h2>
-          <p className="mt-3">
-            On the same scale, {choice.label} shows less red shortfall mass than{" "}
-            {other.label} ({shortIn100} vs {otherShortIn100} times in 100).
-            Typicals are close ({typical.toLocaleString("en-US")} vs{" "}
-            {otherTypical.toLocaleString("en-US")} {unit}), so the comparison
-            turns on reliability under the{" "}
-            {Math.round(probe.limit.maxChance * 100)}-in-100 limit, not the
-            higher typical. {choice.label} clears that limit; {other.label} does
-            not. Conclusion: choose <strong>{choice.label}</strong> for {reader}.
-          </p>
-        </div>
+      </section>
+
+      <section
+        id="one-page-report"
+        className="mt-12 scroll-mt-8 border-4 border-[#1f2937] bg-white px-6 py-8 shadow-sm"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#4b5563]">
+          Decision Services Portfolio · One-page report
+        </p>
+        <h2 className="mt-2 border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+          Staffing Decision for {reader}
+        </h2>
+        <p className="mt-1 text-sm uppercase tracking-[0.18em] text-[#6b7280]">
+          {reportDate}
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          The question
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          {probe.scenario.narrative} {probe.limit.plain}
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          Recommendation
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          <strong>
+            {reader} should work at {choice.label}.
+          </strong>{" "}
+          {recommendation} That choice respects the exclusive daily rule: when
+          the owner appears at {choice.label}, the other shop still repairs cars
+          without the owner present, and both shops&apos; cars add toward the
+          quarter quota. Patrick&apos;s quarter total under this option adds{" "}
+          {withHim.shop}&apos;s days with him and {withoutHim.shop}&apos;s days
+          without him. An indented list would put that total under{" "}
+          {withHim.shop} only, so {withoutHim.shop} would look like it does not
+          matter; the recipe DAG draws one box per node and one arrow per edge,
+          so both arrows into the total stay visible.
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          Evidence from history
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          The report rests on {probe.history.length} past shop-days. For the{" "}
+          {choice.label} pairing
+          {dayPair != null && withHim.mean != null && withoutHim.mean != null
+            ? ` — ${withHim.shop} with the owner present (about ${fmtNum(withHim.mean)} ${unit}/day${withHim.basedOn != null ? `, ${withHim.basedOn} past days` : ""}) plus ${withoutHim.shop} without the owner (about ${fmtNum(withoutHim.mean)} ${unit}/day${withoutHim.basedOn != null ? `, ${withoutHim.basedOn} past days` : ""}) — a rough exclusive day totals about ${fmtNum(dayPair)} ${unit}`
+            : ""}
+          {naiveQuarter != null
+            ? `, or about ${naiveQuarter.toLocaleString("en-US")} ${unit} over a ${periodDays}-day quarter before uncertainty is redrawn.`
+            : "."}{" "}
+          The charts above show those exclusive pairings against past levels and
+          against averages, and the causal story and recipe DAG show how the
+          daily choice feeds the quarter total.
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          Where do these numbers come from?
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          Past shop-days in the history feed the recipe averages (with and
+          without the owner at each shop). Each simulated quarter redraws those
+          averages once, then redraws each of the {periodDays} working days
+          around them, and adds both shops for that exclusive pairing. Doing
+          that about {runCount.toLocaleString("en-US")} times produces the
+          typical (median), the likely band (5th to 95th percentile), and the
+          chance of falling short of{" "}
+          {probe.limit.atLeast.toLocaleString("en-US")} {unit}. The same
+          simulated totals fill the comparison histograms; the floor line on
+          those charts is that same limit.
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          Simulation results
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          About {runCount.toLocaleString("en-US")} possible quarters were
+          simulated for each option. For {choice.label}, the typical (median)
+          result is about {typical.toLocaleString("en-US")} {unit}, with a
+          likely band from {low.toLocaleString("en-US")} to{" "}
+          {high.toLocaleString("en-US")}. The chance of falling short of{" "}
+          {probe.limit.atLeast.toLocaleString("en-US")} {unit} is about{" "}
+          {shortIn100} in 100 — inside the allowed{" "}
+          {Math.round(probe.limit.maxChance * 100)}-in-100 limit. {choice.label}{" "}
+          beats {other.label} in about {beatsIn100} of 100 paired runs.
+        </p>
+        <p className="mt-3 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          {other.label}&apos;s typical is about{" "}
+          {otherTypical.toLocaleString("en-US")} {unit} (likely{" "}
+          {otherLow.toLocaleString("en-US")}–{otherHigh.toLocaleString("en-US")}
+          ), but it falls short about {otherShortIn100} times in 100 — above the
+          limit. The histograms show that difference as more red shortfall mass
+          under {other.label}.
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          Why {choice.label}?
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          {choice.label} meets the decision rule: among options that fall short
+          no more often than {Math.round(probe.limit.maxChance * 100)} in 100, it
+          is the one that stays inside that limit. Its shortfall chance is about{" "}
+          {shortIn100} in 100 of{" "}
+          {probe.limit.atLeast.toLocaleString("en-US")} {unit}, with a typical
+          near {typical.toLocaleString("en-US")} {unit} and a likely band from{" "}
+          {low.toLocaleString("en-US")} to {high.toLocaleString("en-US")}. That
+          is the positive case for {choice.label} — see the{" "}
+          <a href="#histograms" className="text-accent underline">
+            comparison histograms
+          </a>{" "}
+          (less red below the floor line).
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          Why not {other.label}?
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          On the comparison histograms, the red dashed line marks the floor at{" "}
+          {probe.limit.atLeast.toLocaleString("en-US")} {unit}; red bars are
+          quarters that fall short. {choice.label} falls short in about{" "}
+          {shortIn100} of 100 runs — inside the allowed{" "}
+          {Math.round(probe.limit.maxChance * 100)} in 100 — with a typical near{" "}
+          {typical.toLocaleString("en-US")} {unit} (likely{" "}
+          {low.toLocaleString("en-US")}–{high.toLocaleString("en-US")}).{" "}
+          {other.label} falls short in about {otherShortIn100} of 100 —{" "}
+          {otherShortIn100 - Math.round(probe.limit.maxChance * 100)} in 100
+          over the limit — even though its typical (
+          {otherTypical.toLocaleString("en-US")} {unit}, likely{" "}
+          {otherLow.toLocaleString("en-US")}–{otherHigh.toLocaleString("en-US")}
+          ) can look competitive. That extra shortfall risk is why{" "}
+          {other.label} was not chosen.
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          How sure can I be?
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          Fairly sure on the ranking under the shortfall rule, less sure on any
+          single quarter&apos;s exact total. About{" "}
+          {runCount.toLocaleString("en-US")} simulated quarters put{" "}
+          {choice.label}&apos;s shortfall chance near {shortIn100} in 100 (inside
+          the {Math.round(probe.limit.maxChance * 100)}-in-100 limit) and{" "}
+          {other.label}&apos;s near {otherShortIn100} in 100 (above it). The
+          likely band for {choice.label} (
+          {low.toLocaleString("en-US")}–{high.toLocaleString("en-US")} {unit})
+          is the range that covers most of those runs — not a guarantee. History
+          also matters: Shop 1 with the owner rests on{" "}
+          {withHim.basedOn != null ? withHim.basedOn : "several"} past days
+          {answer.action === "shop-1" && withoutHim.basedOn != null
+            ? `, and Shop 2 without on ${withoutHim.basedOn}`
+            : ""}
+          , while Shop 2 with the owner rests on only{" "}
+          {nodeMean("avg-shop-2-with").basedOn ?? "few"} past days — thin
+          evidence that widens uncertainty for that path. So confidence is
+          higher that {choice.label} clears the limit more often than{" "}
+          {other.label}, not that next quarter will land exactly on{" "}
+          {typical.toLocaleString("en-US")} {unit}.
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          What should I do?
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          Work at <strong>{choice.label}</strong> for the next quarter.{" "}
+          {choice.label} was chosen because it clears the shortfall rule: about{" "}
+          {shortIn100} in 100 runs fall short of{" "}
+          {probe.limit.atLeast.toLocaleString("en-US")} {unit}, inside the
+          allowed {Math.round(probe.limit.maxChance * 100)} in 100.{" "}
+          {other.label} was not — about {otherShortIn100} in 100 fall short —
+          even when its typical ({otherTypical.toLocaleString("en-US")}) looks
+          close to {choice.label}&apos;s ({typical.toLocaleString("en-US")}).
+          The chart to use for support is the{" "}
+          <a href="#histograms" className="text-accent underline">
+            comparison histograms
+          </a>
+          : same scale, red dashed floor at the limit, more red shortfall mass
+          under {other.label}. For how the exclusive day is built, use the{" "}
+          <a href="#history-vs-median-pairs" className="text-accent underline">
+            exclusive-pairing history
+          </a>{" "}
+          and the{" "}
+          <a href="#recipe-dag-result" className="text-accent underline">
+            recipe DAG
+          </a>
+          .
+        </p>
+
+        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+          Conclusion
+        </h3>
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          Typicals are close, so the decision turns on reliability, not on the
+          higher typical alone. {choice.label} clears the shortfall limit;{" "}
+          {other.label} does not. Therefore the recommended action is{" "}
+          <strong>
+            choose {choice.label} for {reader}
+          </strong>
+          , so the quarter is more likely to meet quota than to miss it.
+        </p>
+        <p className="mt-4 text-sm text-[#6b7280]">
+          {answer.reasoning}
+        </p>
       </section>
 
     </main>

@@ -68,6 +68,7 @@ function shortName(n: DagNode): string {
   return words.length > 28 ? `${words.slice(0, 26)}…` : words;
 }
 
+/** Short label for the box (SVG text does not wrap). Full plain sentences stay in the list under. */
 function boxLines(n: DagNode): string[] {
   const name = shortName(n);
   const lines: string[] = [];
@@ -379,9 +380,9 @@ export function RecipeDag({
             mark: "swatch",
           },
           {
-            label: "Recommended path outline",
-            color: "#475569",
-            borderColor: CAPSTONE.pathPink,
+            label: "Recommended path (blue)",
+            color: CAPSTONE.shop2,
+            borderColor: CAPSTONE.shop2,
             mark: "solid",
           },
         ]}
@@ -426,7 +427,7 @@ export function RecipeDag({
                   <path
                     d={d}
                     fill="none"
-                    stroke={CAPSTONE.pathPink}
+                    stroke={CAPSTONE.shop2}
                     strokeWidth={8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -449,7 +450,6 @@ export function RecipeDag({
             const num = numberOf.get(n.id) ?? 0;
             const lines = boxLines(n);
             const onPath = recommendedPath.has(n.id);
-            const isRecResult = n.id === recommendedResult?.id;
             const thin =
               typeof n.basedOn === "number" && n.basedOn < THIN_DAYS;
             return (
@@ -459,7 +459,7 @@ export function RecipeDag({
                     onPath ? " — on the recommended path" : ""
                   }`}
                 </title>
-                {/* Green outline around recommended-path boxes. */}
+                {/* Blue outline around recommended-path boxes. */}
                 {onPath ? (
                   <rect
                     x={p.x - 5}
@@ -468,7 +468,7 @@ export function RecipeDag({
                     height={p.h + 10}
                     rx={11}
                     fill="none"
-                    stroke={CAPSTONE.pathPink}
+                    stroke={CAPSTONE.shop2}
                     strokeWidth={7}
                   />
                 ) : null}
@@ -482,18 +482,6 @@ export function RecipeDag({
                   stroke={strokeFor(n)}
                   strokeWidth={2}
                 />
-                {isRecResult ? (
-                  <text
-                    x={p.x + p.w - 6}
-                    y={p.y + 14}
-                    textAnchor="end"
-                    fontSize="11"
-                    fontWeight="800"
-                    fill="#b91c1c"
-                  >
-                    REC
-                  </text>
-                ) : null}
                 {lines.map((line, li) => (
                   <text
                     key={li}

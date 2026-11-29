@@ -169,7 +169,7 @@ function ShopVsPastChart({
           textAnchor="middle"
           fontSize="13"
           fontWeight="700"
-          fill={PLOT_INK}
+          fill={colors.daily}
         >
           Shop {shop} cars fixed vs past cars fixed per day
         </text>
@@ -277,10 +277,10 @@ function ShopVsPastChart({
           y={plotBottom + 40}
           textAnchor="middle"
           fontSize="12"
-          fontWeight="600"
-          fill={PLOT_INK}
+          fontWeight="700"
+          fill={colors.daily}
         >
-          Scatter: this quarter&apos;s fixes vs past fixes at Shop {shop}
+          Shop {shop} pairing
         </text>
       </svg>
       </ChartWithLegend>
@@ -430,9 +430,11 @@ function CompareAndRecommendChart({
           textAnchor="middle"
           fontSize="13"
           fontWeight="700"
-          fill={PLOT_INK}
         >
-          Compare both choices — cars fixed per day (both shops)
+          <tspan fill={CAPSTONE.shop1}>Shop 1</tspan>
+          <tspan fill={PLOT_MUTED}> vs </tspan>
+          <tspan fill={CAPSTONE.shop2}>Shop 2</tspan>
+          <tspan fill={PLOT_MUTED}> — cars fixed per day</tspan>
         </text>
         <text
           x={w / 2}
@@ -553,10 +555,11 @@ function CompareAndRecommendChart({
           y={plotBottom + 40}
           textAnchor="middle"
           fontSize="12"
-          fontWeight="600"
-          fill={PLOT_INK}
+          fontWeight="700"
         >
-          Thicker line = recommended choice · dashed = this quarter&apos;s mean
+          <tspan fill={CAPSTONE.shop1}>Shop 1 pairing</tspan>
+          <tspan fill={PLOT_MUTED}> · </tspan>
+          <tspan fill={CAPSTONE.shop2}>Shop 2 pairing</tspan>
         </text>
       </svg>
       </ChartWithLegend>

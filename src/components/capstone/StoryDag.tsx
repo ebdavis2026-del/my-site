@@ -7,14 +7,14 @@ import type { CapstoneAnswer, CapstoneProbe } from "@/lib/capstone-helpers";
 
 import { CAPSTONE } from "@/lib/capstone-colors";
 
-/** Pink outline — recommended path on the DAG diagram. */
-const FLUO = CAPSTONE.pathPink;
-const ARROW = "#475569";
+/** Blue = recommended path; grey = the other branch. */
+const PATH_BLUE = CAPSTONE.shop2;
+const PATH_GREY = "#94a3b8";
 
 /**
  * Causal story for Patrick's staffing choice.
- * Numbered short names in nodes; full plain sentences listed under.
- * Blue outline marks the recommended path (same idea as the recipe DAG).
+ * Short names in nodes; full plain sentences listed under.
+ * Blue outline marks the recommended path; grey shows the other side.
  */
 export function StoryDag({
   probe,
@@ -41,112 +41,112 @@ export function StoryDag({
     {
       id: "choice",
       num: 1,
-      short: "One shop / day",
+      short: "Executive makes an appearance",
       plain: "Patrick works at only one shop each day (exclusive choice).",
-      x: 360,
-      y: 56,
+      x: 380,
+      y: 50,
       kind: "decision",
-      hw: 88,
-      hh: 42,
+      hw: 110,
+      hh: 40,
     },
     {
       id: "opt1",
       num: 2,
-      short: "Choose Shop 1",
+      short: "Owner works at Shop 1",
       plain: "Choosing Shop 1 means Patrick works at Shop 1 that day.",
       x: 200,
-      y: 170,
+      y: 210,
       kind: "chance",
-      hw: 58,
-      hh: 46,
+      hw: 78,
+      hh: 60,
     },
     {
       id: "opt2",
       num: 3,
-      short: "Choose Shop 2",
+      short: "Owner works at Shop 2",
       plain: "Choosing Shop 2 means Patrick works at Shop 2 that day.",
-      x: 520,
-      y: 170,
+      x: 560,
+      y: 210,
       kind: "chance",
-      hw: 58,
-      hh: 46,
+      hw: 78,
+      hh: 60,
     },
     {
       id: "s1with",
       num: 4,
-      short: "Shop 1 with him",
+      short: "Shop 1 with Appearance",
       plain: "Shop 1 fixes cars that day with Patrick there.",
-      x: 110,
-      y: 310,
+      x: 95,
+      y: 400,
       kind: "chance",
-      hw: 58,
-      hh: 46,
+      hw: 78,
+      hh: 60,
     },
     {
       id: "s2without",
       num: 5,
-      short: "Shop 2 without",
+      short: "Shop 2 without Appearance",
       plain: "Shop 2 still fixes cars that day without Patrick.",
-      x: 280,
-      y: 310,
+      x: 275,
+      y: 400,
       kind: "chance",
-      hw: 58,
-      hh: 46,
+      hw: 78,
+      hh: 60,
     },
     {
       id: "s2with",
       num: 6,
-      short: "Shop 2 with him",
+      short: "Shop 2 with Appearance",
       plain: "Shop 2 fixes cars that day with Patrick there.",
-      x: 440,
-      y: 310,
+      x: 485,
+      y: 400,
       kind: "chance",
-      hw: 58,
-      hh: 46,
+      hw: 78,
+      hh: 60,
     },
     {
       id: "s1without",
       num: 7,
-      short: "Shop 1 without",
+      short: "Shop 1 without Appearance",
       plain: "Shop 1 still fixes cars that day without Patrick.",
-      x: 610,
-      y: 310,
+      x: 665,
+      y: 400,
       kind: "chance",
-      hw: 58,
-      hh: 46,
+      hw: 78,
+      hh: 60,
     },
     {
       id: "cars",
       num: 8,
-      short: "Cars that day",
+      short: "Cars Repaired/Fixed",
       plain: "Cars fixed that day from both shops add together.",
-      x: 360,
-      y: 450,
+      x: 380,
+      y: 590,
       kind: "chance",
-      hw: 60,
-      hh: 46,
+      hw: 78,
+      hh: 60,
     },
     {
-      id: "quarter",
+      id: "quotaMet",
       num: 9,
-      short: "Quarter total",
-      plain: "Daily totals add up over the 60-day quarter.",
-      x: 360,
-      y: 580,
-      kind: "chance",
-      hw: 58,
-      hh: 46,
+      short: "Quota Met",
+      plain: "The quarter total reaches at least 3,660 cars fixed.",
+      x: 240,
+      y: 780,
+      kind: "outcome",
+      hw: 72,
+      hh: 60,
     },
     {
-      id: "quota",
+      id: "quotaNotMet",
       num: 10,
-      short: "≥ 3,660?",
-      plain: "Does the quarter total reach at least 3,660 cars fixed?",
-      x: 360,
-      y: 710,
+      short: "Quota Not Met",
+      plain: "The quarter total falls short of 3,660 cars fixed.",
+      x: 520,
+      y: 780,
       kind: "outcome",
-      hw: 56,
-      hh: 46,
+      hw: 72,
+      hh: 60,
     },
   ];
 
@@ -161,15 +161,15 @@ export function StoryDag({
     ["s2without", "cars"],
     ["s2with", "cars"],
     ["s1without", "cars"],
-    ["cars", "quarter"],
-    ["quarter", "quota"],
+    ["cars", "quotaMet"],
+    ["cars", "quotaNotMet"],
   ];
 
   const recommendShop1 = answer.action !== "shop-2";
   const recommendedPath = new Set(
     recommendShop1
-      ? ["choice", "opt1", "s1with", "s2without", "cars", "quarter", "quota"]
-      : ["choice", "opt2", "s2with", "s1without", "cars", "quarter", "quota"]
+      ? ["choice", "opt1", "s1with", "s2without", "cars", "quotaMet"]
+      : ["choice", "opt2", "s2with", "s1without", "cars", "quotaMet"]
   );
 
   const choiceLabel =
@@ -177,14 +177,15 @@ export function StoryDag({
     answer.action;
 
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  const w = 720;
-  const h = 790;
+  const w = 760;
+  const h = 880;
 
   const fill = (kind: Kind) =>
     kind === "decision" ? "#fffbeb" : kind === "outcome" ? "#ffffff" : "#f0f9ff";
   const stroke = (kind: Kind) =>
     kind === "decision" ? "#a16207" : kind === "outcome" ? "#3730a3" : "#0369a1";
 
+  /** Point on the node rim facing toward (towardX, towardY). */
   function edgePoint(n: Node, towardX: number, towardY: number) {
     const dx = towardX - n.x;
     const dy = towardY - n.y;
@@ -198,12 +199,30 @@ export function StoryDag({
     return { x: n.x + (dx / len) * n.hw, y: n.y + (dy / len) * n.hw };
   }
 
+  /** Wrap labels so they stay inside the circle. */
   function boxLines(n: Node): string[] {
-    const head = n.short;
-    if (head.length <= 14) return [head];
-    const words = head.split(" ");
-    const mid = Math.ceil(words.length / 2);
-    return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+    const words = n.short.split(/\s+/);
+    const maxChars = n.kind === "decision" ? 18 : 11;
+    const lines: string[] = [];
+    let cur = "";
+    for (const word of words) {
+      const next = cur ? `${cur} ${word}` : word;
+      if (next.length > maxChars && cur) {
+        lines.push(cur);
+        cur = word;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [n.short];
+  }
+
+  function labelFontSize(n: Node, lines: string[]): number {
+    if (n.kind === "decision") return 13;
+    if (lines.length >= 3) return 11;
+    if (lines.some((l) => l.length > 12)) return 12;
+    return 13;
   }
 
   const pathNums = nodes
@@ -218,7 +237,7 @@ export function StoryDag({
     >
       <ChartResultHeader
         result={
-          `numbered story for the exclusive choice; blue outline marks the recommended path for ${choiceLabel} (boxes ${pathNums.join(", ")})`
+          `numbered story for the exclusive choice; blue path = ${choiceLabel} recommendation; grey = the other branch (boxes ${pathNums.join(", ")})`
         }
         embedded
       />
@@ -237,15 +256,21 @@ export function StoryDag({
             mark: "swatch",
           },
           {
-            label: "≥ 3,660?",
+            label: "Quota Met / Not Met",
             color: "#e0e7ff",
             borderColor: "#3730a3",
             mark: "swatch",
           },
           {
-            label: "Recommended path outline",
-            color: ARROW,
-            borderColor: FLUO,
+            label: "Recommended path (blue)",
+            color: PATH_BLUE,
+            borderColor: PATH_BLUE,
+            mark: "solid",
+          },
+          {
+            label: "Other branch (grey)",
+            color: PATH_GREY,
+            borderColor: PATH_GREY,
             mark: "solid",
           },
         ]}
@@ -256,23 +281,10 @@ export function StoryDag({
           role="img"
           aria-label="Patrick works at one shop per day. Choosing Shop 1 means Shop 1 with Patrick and Shop 2 without him. Choosing Shop 2 means Shop 2 with Patrick and Shop 1 without him. Both shops' cars that day add to the quarter total, which must reach at least 3,660 cars. Recommended path outlined in blue."
         >
-          <defs>
-            <marker
-              id="story-dag-arrow"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto"
-            >
-              <path d="M 0 0 L 10 5 L 0 10 z" fill={ARROW} />
-            </marker>
-          </defs>
           <CapstonePlotPanel w={w} h={h} variant="dag" />
 
           <text
-            x={360}
+            x={380}
             y={18}
             textAnchor="middle"
             fontSize="13"
@@ -285,35 +297,46 @@ export function StoryDag({
           {edges.map(([from, to]) => {
             const a = byId[from];
             const b = byId[to];
+            // Leave source; tip sits on the joining node's rim.
             const p1 = edgePoint(a, b.x, b.y);
-            const p2 = edgePoint(b, a.x, a.y);
+            const tip = edgePoint(b, a.x, a.y);
             const onPath =
               recommendedPath.has(from) && recommendedPath.has(to);
             const isExclusiveBranch =
               from === "choice" && (to === "opt1" || to === "opt2");
+            const dx = tip.x - p1.x;
+            const dy = tip.y - p1.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const ux = dx / len;
+            const uy = dy / len;
+            const head = 16;
+            const half = 8;
+            // Tip on the circle being joined; head points into that node.
+            const tipX = tip.x;
+            const tipY = tip.y;
+            const baseX = tipX - ux * head;
+            const baseY = tipY - uy * head;
+            const leftX = baseX - uy * half;
+            const leftY = baseY + ux * half;
+            const rightX = baseX + uy * half;
+            const rightY = baseY - ux * half;
+            // Blue = recommended side; grey = the other side (both always drawn).
+            const edgeColor = onPath ? PATH_BLUE : PATH_GREY;
             return (
               <g key={`${from}-${to}`}>
-                {onPath ? (
-                  <line
-                    x1={p1.x}
-                    y1={p1.y}
-                    x2={p2.x}
-                    y2={p2.y}
-                    stroke={FLUO}
-                    strokeWidth={5}
-                    strokeLinecap="round"
-                    strokeDasharray={isExclusiveBranch ? "7 5" : undefined}
-                  />
-                ) : null}
                 <line
                   x1={p1.x}
                   y1={p1.y}
-                  x2={p2.x}
-                  y2={p2.y}
-                  stroke={ARROW}
-                  strokeWidth={2.5}
+                  x2={baseX}
+                  y2={baseY}
+                  stroke={edgeColor}
+                  strokeWidth={onPath ? 4 : 3.25}
+                  strokeLinecap="butt"
                   strokeDasharray={isExclusiveBranch ? "7 5" : undefined}
-                  markerEnd="url(#story-dag-arrow)"
+                />
+                <polygon
+                  points={`${tipX},${tipY} ${leftX},${leftY} ${rightX},${rightY}`}
+                  fill={edgeColor}
                 />
               </g>
             );
@@ -322,7 +345,6 @@ export function StoryDag({
           {nodes.map((n) => {
             const lines = boxLines(n);
             const onPath = recommendedPath.has(n.id);
-            const isRecEnd = n.id === "quota" && onPath;
             return (
               <g key={n.id}>
                 <title>
@@ -339,7 +361,7 @@ export function StoryDag({
                       height={n.hh * 2 + 8}
                       rx={6}
                       fill="none"
-                      stroke={FLUO}
+                      stroke={PATH_BLUE}
                       strokeWidth={5}
                     />
                   ) : (
@@ -348,7 +370,7 @@ export function StoryDag({
                       cy={n.y}
                       r={n.hw + 4}
                       fill="none"
-                      stroke={FLUO}
+                      stroke={PATH_BLUE}
                       strokeWidth={5}
                     />
                   )
@@ -374,35 +396,27 @@ export function StoryDag({
                     strokeWidth={n.kind === "outcome" ? 3 : 2}
                   />
                 )}
-                {isRecEnd ? (
-                  <text
-                    x={n.x}
-                    y={n.y - n.hw - 12}
-                    textAnchor="middle"
-                    fontSize="12"
-                    fontWeight="800"
-                    fill="#b91c1c"
-                  >
-                    REC
-                  </text>
-                ) : null}
-                {lines.map((line, i) => (
-                  <text
-                    key={i}
-                    x={n.x}
-                    y={n.y + (i - (lines.length - 1) / 2) * 16}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fontSize="15"
-                    fontWeight="800"
-                    fill="#000000"
-                    stroke="#ffffff"
-                    strokeWidth={3}
-                    paintOrder="stroke fill"
-                  >
-                    {line}
-                  </text>
-                ))}
+                {lines.map((line, i) => {
+                  const fs = labelFontSize(n, lines);
+                  const gap = fs + 2;
+                  return (
+                    <text
+                      key={i}
+                      x={n.x}
+                      y={n.y + (i - (lines.length - 1) / 2) * gap}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fontSize={fs}
+                      fontWeight="800"
+                      fill="#000000"
+                      stroke="#ffffff"
+                      strokeWidth={3}
+                      paintOrder="stroke fill"
+                    >
+                      {line}
+                    </text>
+                  );
+                })}
               </g>
             );
           })}
@@ -426,9 +440,10 @@ export function StoryDag({
       </ol>
 
       <p className="mt-3 max-w-prose text-base text-[#0f172a]">
-        Trace the recommendation: follow the blue outline from
+        Trace the recommendation: follow the blue path from
         box <strong>1</strong> through the {choiceLabel} branch (boxes{" "}
-        {pathNums.join(", ")}) all the way to the 3,660 check.
+        {pathNums.join(", ")}) all the way to Quota Met. The grey path is the
+        other shop.
       </p>
     </div>
   );

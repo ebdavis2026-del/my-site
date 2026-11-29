@@ -25,8 +25,6 @@ const STAFFING_ORDER = [
   "shop-2-without",
 ] as const;
 
-const AVG_MARK = CAPSTONE.average;
-
 /** Cars fixed (or other numeric outcome) on a history row. */
 function outcomeValue(row: Row): number {
   for (const key of ["cars", "sales", "units", "revenue", "y", "demand", "profit"]) {
@@ -164,7 +162,7 @@ function PairingCenterChart({
     return Math.round(v).toLocaleString("en-US");
   };
   const markLabel = center === "average" ? "average" : "median";
-  const markColor = center === "average" ? AVG_MARK : CAPSTONE.median;
+  const markColor = "#000000";
   const chartResult =
     `exclusive-pairing history ${markLabel}s — Shop 1 there + Shop 2 not there ` +
     `${fmt(groups[0].centerValue)} ${unit}; Shop 2 there + Shop 1 not there ` +
@@ -193,8 +191,8 @@ function PairingCenterChart({
           {
             label:
               center === "average"
-                ? "Orange bar = average"
-                : "Magenta bar = median",
+                ? "Black bar = average"
+                : "Black bar = median",
             color: markColor,
             mark: "solid" as const,
           },
@@ -303,9 +301,6 @@ function PairingCenterChart({
                   fontSize="18"
                   fontWeight="700"
                   fill={markColor}
-                  stroke="#ffffff"
-                  strokeWidth={4}
-                  paintOrder="stroke fill"
                 >
                   {markLabel} {fmt(g.centerValue)}
                 </text>
@@ -317,7 +312,7 @@ function PairingCenterChart({
                     textAnchor="middle"
                     fontSize="19"
                     fontWeight={li === 0 ? "700" : "600"}
-                    fill={PLOT_INK}
+                    fill={g.color}
                   >
                     {line}
                   </text>
@@ -340,8 +335,7 @@ function PairingCenterChart({
       <p className="mt-2 text-sm text-muted">
         This {markLabel} chart compares the two exclusive pairings directly.
         Each dot is one historical pairing sum, and the{" "}
-        {center === "average" ? "orange" : "magenta"} bar is that
-        pairing&apos;s {markLabel}.
+        black bar is that pairing&apos;s {markLabel}.
       </p>
     </div>
   );
@@ -410,7 +404,7 @@ function HistoryDotsChart({
     h - padB - ((v - minY) / (maxY - minY || 1)) * (h - padT - padB);
 
   const markLabel = center === "average" ? "average" : "median";
-  const markColor = center === "average" ? AVG_MARK : CAPSTONE.median;
+  const markColor = "#000000";
   /** Averages: one decimal to match DAG draw.mean; medians: whole cars. */
   const fmt = (v: number) => {
     if (center === "average") {
@@ -460,8 +454,8 @@ function HistoryDotsChart({
           {
             label:
               center === "average"
-                ? "Orange bar = average"
-                : "Magenta bar = median",
+                ? "Black bar = average"
+                : "Black bar = median",
             color: markColor,
             mark: "solid" as const,
           },
@@ -583,9 +577,6 @@ function HistoryDotsChart({
                   fontSize="18"
                   fontWeight="700"
                   fill={markColor}
-                  stroke="#ffffff"
-                  strokeWidth={4}
-                  paintOrder="stroke fill"
                 >
                   {markLabel} {fmt(g.centerValue)}
                 </text>
@@ -597,7 +588,7 @@ function HistoryDotsChart({
                     textAnchor="middle"
                     fontSize="19"
                     fontWeight={li === 0 ? "700" : "600"}
-                    fill={PLOT_INK}
+                    fill={g.color}
                   >
                     {line}
                   </text>
@@ -625,8 +616,7 @@ function HistoryDotsChart({
         {groups
           .map((g) => `${g.label.replace("\n", " ")} = ${g.points.length}`)
           .join("; ")}
-        . The {center === "average" ? "orange" : "magenta"} bar is each
-        group&apos;s {markLabel}.
+        . The black bar is each group&apos;s {markLabel}.
       </p>
     </div>
   );
@@ -649,7 +639,7 @@ export function HistoryChart({
       </h3>
       <p className="mt-2 max-w-prose text-muted">
         First, compare the two exclusive pairings directly with medians marked
-        in magenta. Then the original four-group median chart stays below so you
+        in black. Then the original four-group median chart stays below so you
         can still see where those pairing medians came from.
       </p>
       <PairingCenterChart probe={probe} center="median" />
@@ -657,7 +647,7 @@ export function HistoryChart({
         History: staffing groups vs median
       </h3>
       <p className="mt-2 max-w-prose text-muted">
-        One dot per past day. The magenta bar in each column is that group&apos;s
+        One dot per past day. The black bar in each column is that group&apos;s
         median (middle) cars-fixed value.
       </p>
       <HistoryDotsChart probe={probe} center="median" graded />
@@ -668,7 +658,7 @@ export function HistoryChart({
       <p className="mt-2 max-w-prose text-muted">
         This chart compares the two exclusive pairings directly: Shop 1 there +
         Shop 2 not there versus Shop 2 there + Shop 1 not there, with each
-        pairing&apos;s average marked in amber.
+        pairing&apos;s average marked in black.
       </p>
       <PairingCenterChart probe={probe} center="average" />
 
