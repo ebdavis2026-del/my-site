@@ -68,27 +68,23 @@ function shortName(n: DagNode): string {
   return words.length > 28 ? `${words.slice(0, 26)}…` : words;
 }
 
-/** Short label for the box (SVG text does not wrap). Full plain sentences stay in the list under. */
-function boxLines(n: DagNode): string[] {
+/**
+ * Box label: "1. Shop 1's average, with Patrick" (SVG text does not wrap).
+ * Number matches the list under; short name is editable in SHORT_NAME.
+ * No ids, formulas, or draw-field numbers — basedOn stays in the plain list.
+ */
+function boxLines(n: DagNode, num: number): string[] {
   const name = shortName(n);
-  const lines: string[] = [];
-  if (name.length <= 22) {
-    lines.push(name);
-  } else {
-    const parts = name.split(", ");
-    if (parts.length === 2) {
-      lines.push(`${parts[0]},`, parts[1]);
-    } else {
-      const words = name.split(" ");
-      const mid = Math.ceil(words.length / 2);
-      lines.push(words.slice(0, mid).join(" "), words.slice(mid).join(" "));
-    }
+  if (name.length <= 20) {
+    return [`${num}. ${name}`];
   }
-  if (typeof n.basedOn === "number") {
-    const thin = n.basedOn < THIN_DAYS;
-    lines.push(thin ? `${n.basedOn} days — thin` : `${n.basedOn} past days`);
+  const parts = name.split(", ");
+  if (parts.length === 2) {
+    return [`${num}. ${parts[0]},`, parts[1]];
   }
-  return lines;
+  const words = name.split(" ");
+  const mid = Math.ceil(words.length / 2);
+  return [`${num}. ${words.slice(0, mid).join(" ")}`, words.slice(mid).join(" ")];
 }
 
 /** All ancestor ids of a result (including the result itself). */
@@ -448,10 +444,8 @@ export function RecipeDag({
             const p = pos.get(n.id);
             if (!p) return null;
             const num = numberOf.get(n.id) ?? 0;
-            const lines = boxLines(n);
+            const lines = boxLines(n, num);
             const onPath = recommendedPath.has(n.id);
-            const thin =
-              typeof n.basedOn === "number" && n.basedOn < THIN_DAYS;
             return (
               <g key={n.id}>
                 <title>
@@ -486,14 +480,12 @@ export function RecipeDag({
                   <text
                     key={li}
                     x={p.cx}
-                    y={p.cy + (li - (lines.length - 1) / 2) * 16}
+                    y={p.cy + (li - (lines.length - 1) / 2) * 15}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize={line.includes("days") ? "14" : "15"}
+                    fontSize="14"
                     fontWeight="800"
-                    fill={
-                      thin && line.includes("days") ? "#92400e" : "#000000"
-                    }
+                    fill="#000000"
                     stroke="#ffffff"
                     strokeWidth={3}
                     paintOrder="stroke fill"
