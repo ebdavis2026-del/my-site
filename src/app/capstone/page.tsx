@@ -13,13 +13,16 @@ export const metadata = { title: "Capstone — staffing decision" };
 
 export const dynamic = "force-dynamic";
 
+
 export default async function CapstonePage() {
   const latest = await loadLatest();
-  const reportDate = new Date().toLocaleDateString("en-US", {
+  // Fixed en-US formatting (avoid locale hydration mismatch).
+  const reportDate = new Intl.DateTimeFormat("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
-  });
+    timeZone: "UTC",
+  }).format(new Date());
 
   if (!latest) {
     return (
@@ -32,6 +35,10 @@ export default async function CapstonePage() {
   }
 
   const { probe, answer } = latest;
+  const narrative = probe.scenario.narrative.replace(
+    /Which shop should he work at\??/,
+    "The question is which shop should he work at.",
+  );
   const fullSeries = simulateAll(probe) ?? {};
   const choice =
     probe.candidates.find((c) => c.id === answer.action) ?? probe.candidates[0];
@@ -112,7 +119,7 @@ export default async function CapstonePage() {
             Decision Services Portfolio
           </p>
           <div className="mt-3 w-full border-y-2 border-[#1f2937] bg-white px-6 py-3">
-            <h1 className="text-5xl font-black tracking-[0.06em] text-[#111827]">
+            <h1 className="text-4xl font-black tracking-[0.06em] text-[#111827]">
               CAPSTONE REPORT
             </h1>
           </div>
@@ -120,26 +127,26 @@ export default async function CapstonePage() {
             {reportDate}
           </p>
           <div className="w-full" aria-hidden>
-            <div className="h-0.5 w-full bg-[var(--capstone-accent-pink)]" />
-            <div className="h-2 w-full bg-[var(--capstone-accent-red)]" />
-            <div className="h-0.5 w-full bg-[var(--capstone-accent-pink)]" />
+            <div className="h-0.5 w-full bg-[var(--capstone-recommended-soft)]" />
+            <div className="h-2 w-full bg-[var(--capstone-recommended)]" />
+            <div className="h-0.5 w-full bg-[var(--capstone-recommended-soft)]" />
           </div>
         </header>
       </div>
       <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em] text-accent">
         Lane 5 · live decision report
       </p>
-      <h2 className="mt-6 border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+      <h2 className="mt-6 text-center text-4xl font-extrabold tracking-[0.02em] !text-[#7f1d1d] sm:text-5xl">
+        Patrick Two Repair Shops
+      </h2>
+      <h2 className="mt-4 border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
         The Recommendation
       </h2>
-      <p className="mt-3 text-2xl font-semibold tracking-[0.01em] text-[#1f2937]">
-        Choose {choice.label} for {reader}
-      </p>
-      <p className="mt-4 max-w-prose text-muted">{probe.scenario.narrative}</p>
+      <p className="mt-4 max-w-prose text-muted">{narrative}</p>
       <p className="mt-3 text-sm text-muted">
         Jump to:{" "}
         <a href="#daily-scatter" className="text-accent underline">
-          cars fixed vs past cars fixed per day
+          cars fixed by shop (Patrick there vs away)
         </a>
         {" · "}
         <a href="#recipe-dag-result" className="text-accent underline">
@@ -162,7 +169,7 @@ export default async function CapstonePage() {
         <p className="mt-3 max-w-prose text-muted">{otherComparison}</p>
         {/* Side-by-side numbers for both shops. Graded data-capstone attrs
             stay only on the recommended column (answer.action). */}
-        <div className="capstone-chart mt-4 max-w-xl rounded-md px-3 py-2">
+        <div className="capstone-chart mt-4 max-w-2xl rounded-md px-3 py-2">
           <p className="text-sm font-semibold !text-[var(--capstone-chart-ink)]">
             Graded numbers
           </p>
@@ -173,18 +180,18 @@ export default async function CapstonePage() {
                   scope="col"
                   className="py-1.5 pr-3 font-normal !text-[var(--capstone-chart-muted)]"
                 />
-                <th
-                  scope="col"
-                  className="capstone-recommended rounded-t-md py-1.5 pr-3 font-semibold"
-                >
-                  <span className="inline-flex items-center gap-1.5">
+                <th scope="col" className="py-1.5 pr-3 font-semibold">
+                  <span className="capstone-recommended inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-1">
                     <RecommendedIcon size="sm" />
                     <span className="capstone-recommended__value">{choice.label}</span>
                     <span className="capstone-recommended__chip">Recommended</span>
                   </span>
                 </th>
-                <th scope="col" className="py-1.5 font-semibold !text-[var(--capstone-chart-ink)]">
+                <th scope="col" className="py-1.5 pr-3 font-semibold !text-[var(--capstone-chart-ink)]">
                   {other.label}
+                </th>
+                <th scope="col" className="py-1.5 font-semibold !text-[var(--capstone-chart-ink)]">
+                  Outlook
                 </th>
               </tr>
             </thead>
@@ -199,7 +206,10 @@ export default async function CapstonePage() {
                 <td className="capstone-recommended__value py-1.5 pr-3 font-semibold tabular-nums">
                   <span data-capstone="action">{answer.action}</span>
                 </td>
-                <td className="py-1.5 font-semibold tabular-nums">{other.id}</td>
+                <td className="py-1.5 pr-3 font-semibold tabular-nums">{other.id}</td>
+                <td className="py-1.5 font-semibold tabular-nums !text-[var(--capstone-chart-muted)]">
+                  N/A
+                </td>
               </tr>
               <tr className="border-b border-white/25">
                 <th
@@ -213,8 +223,14 @@ export default async function CapstonePage() {
                     {Math.round(chosen.typical).toLocaleString("en-US")}
                   </span>
                 </td>
-                <td className="py-1.5 font-semibold tabular-nums">
+                <td className="py-1.5 pr-3 font-semibold tabular-nums">
                   {Math.round(otherOut.typical).toLocaleString("en-US")}
+                </td>
+                <td className="py-1.5 font-semibold tabular-nums">
+                  {probe.limit.atLeast.toLocaleString("en-US")}{" "}
+                  <span className="font-normal !text-[var(--capstone-chart-muted)]">
+                    quota / quarter
+                  </span>
                 </td>
               </tr>
               <tr>
@@ -229,8 +245,11 @@ export default async function CapstonePage() {
                     {Math.round(chosen.chanceShort * 100)} in 100
                   </span>
                 </td>
-                <td className="py-1.5 font-semibold tabular-nums">
+                <td className="py-1.5 pr-3 font-semibold tabular-nums">
                   {Math.round(otherOut.chanceShort * 100)} in 100
+                </td>
+                <td className="py-1.5 font-semibold tabular-nums">
+                  limit of {Math.round(probe.limit.maxChance * 100)} in 100
                 </td>
               </tr>
             </tbody>
@@ -288,39 +307,26 @@ export default async function CapstonePage() {
 
         <h3
           id="daily-scatter"
-          className="mt-8 scroll-mt-8 text-xl font-bold"
+          className="mt-8 scroll-mt-8 border-b-2 border-[#1f2937] pb-2 text-xl font-extrabold tracking-[0.02em] !text-[#0b2545]"
         >
-          Chart: Cars Fixed vs Past Cars Fixed per Day
+          Chart: Actual Cars Fixed per Day (History)
         </h3>
         <p className="mt-2 max-w-prose text-muted">
-          Charts 1–2: scatter of each shop&apos;s cars fixed per day vs past
-          cars fixed per day with Patrick (from history). Chart 3: both
-          exclusive choices as lines on one plot, with the recommendation
-          called out.
+          Four staffing groups listed first (so means stay traceable), then a
+          strip plot of the two exclusive pairings. Then the four-line quarter
+          chart (all staffing groups), then two split charts (Shop 1 with +
+          Shop 2 without; Shop 2 with + Shop 1 without), and the
+          recommendation.
         </p>
         <RecommendationQuarterChart probe={probe} answer={answer} />
-
         <p data-capstone="uncertainty" className="mt-4 max-w-prose text-muted">
           {uncertainty}
         </p>
         <p className="mt-3 max-w-prose text-muted">{answer.reasoning}</p>
       </section>
 
-      <section className="mt-10">
-        <h2 className="border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
-          The Causal Story
-        </h2>
-        <p className="mt-2 max-w-prose text-muted">
-          Patrick works at only one shop each day. Choosing Shop 1 means Shop 1
-          has him and Shop 2 does not; choosing Shop 2 is the reverse. Both
-          shops still fix cars that day, those cars add up over the 60-day
-          quarter, and the question is whether the total reaches at least 3,660.
-        </p>
-        <StoryDag probe={probe} answer={answer} />
-      </section>
-
       <section id="dagitty" className="mt-10 scroll-mt-8">
-        <h2 className="border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+        <h2 className="border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
           The Recipe DAG
         </h2>
         <p className="mt-2 max-w-prose text-muted">
@@ -377,7 +383,20 @@ export default async function CapstonePage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+        <h2 className="border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+          The Causal Story
+        </h2>
+        <p className="mt-2 max-w-prose text-muted">
+          Patrick works at only one shop each day. Choosing Shop 1 means Shop 1
+          has him and Shop 2 does not; choosing Shop 2 is the reverse. Both
+          shops still fix cars that day, those cars add up over the 60-day
+          quarter, and the question is whether the total reaches at least 3,660.
+        </p>
+        <StoryDag probe={probe} answer={answer} />
+      </section>
+
+      <section className="mt-10">
+        <h2 className="border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
           History and Exclusive Pairings
         </h2>
         <p className="mt-2 max-w-prose text-muted">
@@ -392,7 +411,7 @@ export default async function CapstonePage() {
       </section>
 
       <section id="histograms" className="mt-10 scroll-mt-8">
-        <h2 className="border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+        <h2 className="border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
           Histograms: How the Two Options Compare
         </h2>
         <p className="mt-2 max-w-prose text-muted">
@@ -411,21 +430,21 @@ export default async function CapstonePage() {
         <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#4b5563]">
           Decision Services Portfolio · One-page report
         </p>
-        <h2 className="mt-2 border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+        <h2 className="mt-2 border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
           Staffing Decision for {reader}
         </h2>
         <p className="mt-1 text-sm uppercase tracking-[0.18em] text-[#6b7280]">
           {reportDate}
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           The question
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
-          {probe.scenario.narrative} {probe.limit.plain}
+          {narrative} {probe.limit.plain}
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           Recommendation
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
@@ -443,7 +462,7 @@ export default async function CapstonePage() {
           so both arrows into the total stay visible.
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           Evidence from history
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
@@ -460,7 +479,7 @@ export default async function CapstonePage() {
           daily choice feeds the quarter total.
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           Where do these numbers come from?
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
@@ -469,14 +488,14 @@ export default async function CapstonePage() {
           averages once, then redraws each of the {periodDays} working days
           around them, and adds both shops for that exclusive pairing. Doing
           that about {runCount.toLocaleString("en-US")} times produces the
-          typical (median), the likely band (5th to 95th percentile), and the
+          typical (median), the likely band (from the 5% point to the 95% point), and the
           chance of falling short of{" "}
           {probe.limit.atLeast.toLocaleString("en-US")} {unit}. The same
           simulated totals fill the comparison histograms; the floor line on
           those charts is that same limit.
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           Simulation results
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
@@ -499,7 +518,7 @@ export default async function CapstonePage() {
           under {other.label}.
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           Why {choice.label}?
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
@@ -517,7 +536,7 @@ export default async function CapstonePage() {
           (less red below the floor line).
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           Why not {other.label}?
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
@@ -537,7 +556,7 @@ export default async function CapstonePage() {
           {other.label} was not chosen.
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           How sure can I be?
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
@@ -563,7 +582,7 @@ export default async function CapstonePage() {
           {typical.toLocaleString("en-US")} {unit}.
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           What should I do?
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
@@ -591,17 +610,47 @@ export default async function CapstonePage() {
           .
         </p>
 
-        <h3 className="mt-6 text-lg font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
+        <h3 className="mt-6 text-base font-extrabold uppercase tracking-[0.06em] text-[#0b2545]">
           Conclusion
         </h3>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
-          Typicals are close, so the decision turns on reliability, not on the
-          higher typical alone. {choice.label} clears the shortfall limit;{" "}
-          {other.label} does not. Therefore the recommended action is{" "}
+          The question was which shop {reader} should work at next quarter so
+          both shops together are likely to fix at least{" "}
+          {probe.limit.atLeast.toLocaleString("en-US")} {unit}, while keeping
+          the chance of falling short at no more than{" "}
+          {Math.round(probe.limit.maxChance * 100)} in 100. About{" "}
+          {runCount.toLocaleString("en-US")} simulated quarters answer that
+          with two clear pictures.
+        </p>
+        <p className="mt-3 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          For <strong>{choice.label}</strong>, the typical result is about{" "}
+          {typical.toLocaleString("en-US")} {unit} (likely{" "}
+          {low.toLocaleString("en-US")}–{high.toLocaleString("en-US")}), and the
+          chance of falling short is about {shortIn100} in 100 — inside the
+          allowed limit. For <strong>{other.label}</strong>, the typical is
+          about {otherTypical.toLocaleString("en-US")} {unit} (likely{" "}
+          {otherLow.toLocaleString("en-US")}–{otherHigh.toLocaleString("en-US")}
+          ), but shortfall rises to about {otherShortIn100} in 100 — above the
+          limit. Typicals are close (and {other.label}&apos;s can even look a
+          little higher), so the decision does not turn on which middle is
+          bigger. It turns on which path stays inside the shortfall rule.{" "}
+          {choice.label} does; {other.label} does not. Run by run,{" "}
+          {choice.label} still beats {other.label} in about {beatsIn100} of 100
+          paired quarters.
+        </p>
+        <p className="mt-3 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          That recommendation also matches how the quarter is built: when{" "}
+          {reader} works at {choice.label}, the total adds{" "}
+          {withHim.shop}&apos;s days with him and {withoutHim.shop}&apos;s days
+          without him — both shops count every day. The comparison histograms
+          show the same story as less red mass below the floor for{" "}
+          {choice.label}. Therefore the action is{" "}
           <strong>
             choose {choice.label} for {reader}
           </strong>
-          , so the quarter is more likely to meet quota than to miss it.
+          : work there next quarter so the shops are more likely to meet the{" "}
+          {probe.limit.atLeast.toLocaleString("en-US")} {unit} quota within the
+          risk {reader} said he can accept.
         </p>
         <p className="mt-4 text-sm text-[#6b7280]">
           {answer.reasoning}

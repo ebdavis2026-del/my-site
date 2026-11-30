@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             className="h-full w-full bg-cover bg-center"
             style={{ backgroundImage: "url(/stockholm-square.jpg)" }}
           />
-          <div className="absolute inset-0 bg-white/10" />
+          <div className="absolute inset-0 bg-white/40" />
         </div>
         <header className="bar-shade border-y-2 border-[#0b2545]">
           <div className="flex items-center justify-between gap-4 px-4 py-3">

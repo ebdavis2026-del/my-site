@@ -130,12 +130,13 @@ body {
   color: #2a3544;
 }
 
-/* Chart cards: dark hex-mesh slide look (Arial labels, light ink). */
+/* Chart cards: light packet look (beige ground, dark ink). */
 :root {
-  --capstone-chart-bg: rgba(2, 8, 24, 0.42);
-  --capstone-legend-bg: rgba(8, 28, 58, 0.88);
-  --capstone-chart-ink: #e8f1ff;
-  --capstone-chart-muted: #9db4d4;
+  --capstone-chart-bg: #e9e7e3;
+  --capstone-legend-bg: #e9e7e3;
+  --capstone-legend-ink: #111827;
+  --capstone-chart-ink: #0a0a0a;
+  --capstone-chart-muted: #1f2937;
   /* Same meanings as src/lib/capstone-colors.ts */
   --capstone-shop-1: #00b050;
   --capstone-shop-2: #0066ff;
@@ -146,21 +147,19 @@ body {
   --capstone-path-pink: #f472b6;
   --capstone-path-green: #4ade80;
   --capstone-path-green-text: #86efac;
+  --capstone-recommended: #15803d;
+  --capstone-recommended-soft: #dcfce7;
 }
 
 .capstone-chart {
   position: relative;
   overflow: hidden;
   color: var(--capstone-chart-ink);
-  background-color: #020818;
-  background-image:
-    linear-gradient(180deg, rgba(2, 8, 24, 0.28), rgba(2, 8, 24, 0.12)),
-    url("/images/capstone/hex-mesh.jpg");
-  background-size: cover;
-  background-position: center bottom;
+  background-color: var(--capstone-chart-bg);
+  background-image: none;
   /* Outside frame only — does not draw into chart content. */
-  border: 5px solid var(--capstone-frame-magenta);
-  box-shadow: 0 0 0 1.5px #ffffff;
+  border: 5px solid #0a0a0a;
+  box-shadow: none;
 }
 
 .capstone-chart svg,
@@ -169,18 +168,13 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Light labels over the dark mesh; leave accent fills (amber/green/etc.).
-   DAGs keep dark ink on light node boxes — see .capstone-dag below. */
-.capstone-chart:not(.capstone-dag) svg text[fill="#0f172a"],
-.capstone-chart:not(.capstone-dag) svg text[fill="#111827"],
-.capstone-chart:not(.capstone-dag) svg text[fill="#1e293b"],
-.capstone-chart:not(.capstone-dag) svg text[fill="#334155"],
-.capstone-chart:not(.capstone-dag) svg text[fill="#475569"],
-.capstone-chart:not(.capstone-dag) svg text[fill="#64748b"] {
+/* Dark labels on the light beige chart ground. */
+.capstone-chart:not(.capstone-dag) svg text[fill="#e8f1ff"],
+.capstone-chart:not(.capstone-dag) svg text[fill="#9db4d4"] {
   fill: var(--capstone-chart-ink);
 }
 
-/* DAG: keep solid light node boxes + dark labels; lighten list text only. */
+/* DAG: dark labels on light node boxes. */
 .capstone-dag ol,
 .capstone-dag ol li,
 .capstone-dag ol span,
@@ -189,15 +183,15 @@ body {
   color: var(--capstone-chart-ink) !important;
 }
 
-/* Selected path list rows: pink frame + green words. */
+/* Selected path list rows: green frame for recommended. */
 .capstone-dag ol li.capstone-dag-selected {
-  border: 3px solid var(--capstone-accent-pink);
-  background: rgba(249, 168, 212, 0.18);
+  border: 3px solid var(--capstone-recommended);
+  background: var(--capstone-recommended-soft);
 }
 
 .capstone-dag ol li.capstone-dag-selected,
 .capstone-dag ol li.capstone-dag-selected span {
-  color: var(--capstone-path-green-text) !important;
+  color: #14532d !important;
 }
 
 .capstone-dag svg text[fill="#0f172a"],
@@ -206,24 +200,22 @@ body {
   fill: #000000 !important;
 }
 
-.capstone-chart svg > rect:first-child {
-  fill: var(--capstone-chart-bg);
-}
+/* CapstonePlotPanel uses --capstone-chart-bg (#e9e7e3). */
 
 .capstone-chart-legend {
-  background-color: var(--capstone-legend-bg);
-  border: 2px solid rgba(125, 211, 252, 0.45);
-  color: var(--capstone-chart-ink);
+  background-color: var(--capstone-legend-bg) !important;
+  border: 2.5px solid var(--capstone-recommended);
+  color: var(--capstone-legend-ink);
 }
 
 .capstone-chart-legend p,
 .capstone-chart-legend span,
 .capstone-chart-legend li {
-  color: var(--capstone-chart-ink) !important;
+  color: var(--capstone-legend-ink) !important;
 }
 
 .capstone-chart-legend .border-b {
-  border-color: rgba(125, 211, 252, 0.45) !important;
+  border-color: var(--capstone-recommended) !important;
 }
 
 .capstone-chart > p,
@@ -231,7 +223,7 @@ body {
   color: var(--capstone-chart-muted) !important;
 }
 
-/* Graded-numbers / how-built panels use the same chart frame + light ink. */
+/* Graded-numbers / how-built panels use the same chart frame + dark ink. */
 .capstone-chart table,
 .capstone-chart th,
 .capstone-chart td,
@@ -244,29 +236,29 @@ body {
 
 .capstone-chart table .border-line,
 .capstone-chart tr.border-b {
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: rgba(17, 24, 39, 0.2);
 }
 
-/* Recommended pick: light-red wash + high-contrast text. */
+/* Recommended pick: green wash + high-contrast text. */
 .capstone-recommended {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(254, 242, 242, 0.98),
-    rgba(254, 202, 202, 0.88),
-    rgba(252, 165, 165, 0.7)
+    #f0fdf4,
+    var(--capstone-recommended-soft),
+    #86efac
   );
-  border: 3px solid #0a0a0a;
-  box-shadow: 0 6px 18px -10px rgba(248, 113, 113, 0.4);
+  border: 3px solid var(--capstone-recommended);
+  box-shadow: 0 6px 18px -10px rgba(21, 128, 61, 0.45);
 }
 
 .capstone-recommended__label {
-  color: #b91c1c;
+  color: var(--capstone-recommended);
   letter-spacing: 0.14em;
 }
 
 .capstone-recommended__value {
-  color: #111827;
+  color: #14532d;
 }
 
 .capstone-recommended__chip {
@@ -275,8 +267,8 @@ body {
   gap: 0.35rem;
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
-  background: rgba(252, 165, 165, 0.55);
-  color: #b91c1c;
+  background: rgba(21, 128, 61, 0.2);
+  color: #166534;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;

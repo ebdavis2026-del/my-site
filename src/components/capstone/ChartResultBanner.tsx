@@ -183,20 +183,37 @@ function LegendMark({ item }: { item: ChartLegendItem }) {
   );
 }
 
-/** Compact legend in a small box (sits to the right of the chart). */
-export function ChartLegend({ items }: { items: ChartLegendItem[] }) {
+/** Compact legend box — right column, or bottom-left under the chart. */
+export function ChartLegend({
+  items,
+  placement = "right",
+}: {
+  items: ChartLegendItem[];
+  placement?: "right" | "bottom";
+}) {
+  const bottom = placement === "bottom";
   return (
     <aside
-      className="capstone-chart-legend w-full shrink-0 rounded px-2.5 py-2 sm:w-[9.5rem]"
+      className={
+        bottom
+          ? "capstone-chart-legend w-full max-w-full self-start rounded px-2.5 py-2 !bg-[var(--capstone-legend-bg)]"
+          : "capstone-chart-legend w-full shrink-0 rounded px-2.5 py-2 sm:w-[9.5rem] !bg-[var(--capstone-legend-bg)]"
+      }
       aria-label="Chart legend"
     >
-      <p className="border-b border-[#0a0a0a] pb-1 text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#0b2545]">
+      <p className="border-b border-[#15803d] pb-1 text-[12px] font-black uppercase tracking-[0.16em] text-[#111827]">
         Legend
       </p>
-      <ul className="mt-1.5 space-y-1.5">
+      <ul
+        className={
+          bottom
+            ? "mt-1.5 flex flex-wrap items-start justify-start gap-x-4 gap-y-1.5"
+            : "mt-1.5 space-y-1.5"
+        }
+      >
         {items.map((item) => (
           <li key={item.label} className="px-0.5">
-            <span className="flex items-start gap-1.5 text-[12px] leading-snug text-[#334155]">
+            <span className="flex items-start gap-1.5 text-[12px] leading-snug text-[#111827]">
               <LegendMark item={item} />
               <span className="min-w-0 font-medium">{item.label}</span>
             </span>
@@ -212,17 +229,27 @@ export function ChartWithLegend({
   children,
   items,
   recommendedLabel,
+  legendPlacement = "right",
 }: {
   children: ReactNode;
   items: ChartLegendItem[];
   /** Shown in its own row under the chart — never inside the legend. */
   recommendedLabel?: string;
+  /** `bottom` = left-aligned legend under the graph body. */
+  legendPlacement?: "right" | "bottom";
 }) {
+  const bottom = legendPlacement === "bottom";
   return (
     <div className="mt-2 flex flex-col gap-2">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
+      <div
+        className={
+          bottom
+            ? "flex flex-col items-stretch gap-2"
+            : "flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3"
+        }
+      >
         <div className="min-w-0 flex-1">{children}</div>
-        <ChartLegend items={items} />
+        <ChartLegend items={items} placement={legendPlacement} />
       </div>
       {recommendedLabel ? (
         <p className="capstone-recommended inline-flex w-fit items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-semibold text-[#111827]">
@@ -238,11 +265,10 @@ export function ChartWithLegend({
 }
 
 /**
- * Slide-style result for one chart: "Result:" + a claim from that chart's
- * own data. Pass compare only when this chart's data supports the full
- * option comparison (e.g. outcome histograms).
+ * Bottom-of-chart conclusion: claim from this chart's own data, plus
+ * optional option-compare boxes when the chart shows both options.
  */
-export function ChartResultHeader({
+export function ChartConclusion({
   result,
   id,
   embedded = false,
@@ -261,20 +287,32 @@ export function ChartResultHeader({
       id={id}
       className={
         embedded
-          ? "mb-4 -mx-4 -mt-4 text-left"
-          : "mb-4 scroll-mt-8 overflow-hidden rounded-md border-[3px] border-[#0a0a0a] text-left shadow-sm"
+          ? "mt-4 -mx-4 -mb-4 text-left"
+          : "mt-4 scroll-mt-8 overflow-hidden rounded-md border-[3px] border-[#0a0a0a] text-left shadow-sm"
       }
     >
-      <h3 className="border-y-[3px] border-white bg-[#0a254f] px-4 py-3 text-lg font-bold leading-snug !text-white shadow-[inset_0_0_0_2px_#0a0a0a] sm:text-xl">
-        <span className="mr-1.5 !text-white">Result:</span>
-        <span className="font-semibold !text-white">{result}</span>
+      <h3 className="border-t-4 border-[#0a0a0a] bg-[#ffedd5] px-4 py-3.5 text-xl font-bold leading-snug !text-[#0a0a0a] sm:text-2xl">
+        <span className="mr-1.5 !text-[#0a0a0a]">Conclusion:</span>
+        <span className="font-semibold !text-[#0a0a0a]">{result}</span>
       </h3>
       {compare ? (
-        <div className="mt-4 px-4">
+        <div className="border-t border-[#0a0a0a]/20 px-4 py-3">
           <OptionCompareBoxes probe={compare.probe} answer={compare.answer} />
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** @deprecated Use ChartConclusion — kept so older imports keep working. */
+export const ChartResultHeader = ChartConclusion;
+
+/** Short title above a chart SVG: what this chart is for. */
+export function ChartTitle({ children }: { children: ReactNode }) {
+  return (
+    <h3 className="mb-3 overflow-x-auto whitespace-nowrap border-b-4 border-[#0a0a0a] bg-transparent px-1 py-2 text-lg font-extrabold tracking-[0.01em] !text-[#0a0a0a] sm:text-xl">
+      {children}
+    </h3>
   );
 }
 
@@ -307,9 +345,9 @@ export function ChartResultBanner({
 
   return (
     <div className="mt-3 capstone-chart px-4 py-3 text-[#0b2545] shadow-sm">
-      <p className="text-base font-bold !text-white">
+      <h3 className="text-base font-extrabold tracking-[0.02em] !text-[#0a0a0a] sm:text-lg">
         Recommendation: {reader} should choose {choice.label}
-      </p>
+      </h3>
       <p className="mt-2 text-sm text-[#1e293b]">{recommendation}</p>
       <p className="mt-2 text-sm">
         <span className="font-bold">Result:</span> typical{" "}

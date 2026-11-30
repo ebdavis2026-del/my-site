@@ -1,5 +1,6 @@
 import {
-  ChartResultHeader,
+  ChartConclusion,
+  ChartTitle,
   ChartWithLegend,
   collectiveResultLine,
 } from "@/components/capstone/ChartResultBanner";
@@ -57,10 +58,10 @@ export function OutcomeChart({
   const w = 720;
   const panelH = 150;
   const gap = 28;
-  const padL = 56;
+  const padL = 64;
   const padR = 28;
-  const padT = 36;
-  const padB = 48;
+  const padT = 52;
+  const padB = 64;
   const h = padT + histograms.length * panelH + (histograms.length - 1) * gap + padB;
   const plotW = w - padL - padR;
 
@@ -73,11 +74,9 @@ export function OutcomeChart({
       data-capstone="outcome-chart"
       className="mt-3 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
     >
-      <ChartResultHeader
-        result={collectiveResultLine(probe, answer)}
-        embedded
-        compare={{ probe, answer }}
-      />
+      <ChartTitle>
+        Outcome histograms — simulated quarter totals for each exclusive choice
+      </ChartTitle>
       <ChartWithLegend
         items={[
           ...options.map((o) => ({
@@ -106,7 +105,7 @@ export function OutcomeChart({
         aria-label={`Histograms of ${all.length / options.length} simulated results per option, with shortfall floor at ${fmt(limit)} ${unit}`}
       >
         <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
-        <CapstonePlotPanel w={w} h={h} headerH={padT - 12} />
+        <CapstonePlotPanel w={w} h={h} />
 
         {/* Shared limit line through both panels */}
         <line
@@ -120,12 +119,24 @@ export function OutcomeChart({
         />
         <text
           x={Math.min(limitX + 6, w - padR - 4)}
-          y={18}
-          fontSize="12"
+          y={padT - 12}
+          fontSize="15"
           fill={CAPSTONE.need}
-          fontWeight="600"
+          fontWeight="800"
         >
           need {fmt(limit)} {unit}
+        </text>
+
+        <text
+          x={20}
+          y={padT + (histograms.length * panelH + (histograms.length - 1) * gap) / 2}
+          textAnchor="middle"
+          fontSize="17"
+          fontWeight="700"
+          fill={PLOT_INK}
+          transform={`rotate(-90 20 ${padT + (histograms.length * panelH + (histograms.length - 1) * gap) / 2})`}
+        >
+          Number of runs
         </text>
 
         {histograms.map((opt, i) => {
@@ -138,9 +149,9 @@ export function OutcomeChart({
               <text
                 x={padL}
                 y={top - 6}
-                fontSize="13"
+                fontSize="16"
                 fill={opt.color}
-                fontWeight="600"
+                fontWeight="800"
               >
                 {opt.label}
                 {opt.recommended ? " — recommended" : ""}
@@ -209,6 +220,11 @@ export function OutcomeChart({
         })}
       </svg>
       </ChartWithLegend>
+      <ChartConclusion
+        result={collectiveResultLine(probe, answer)}
+        embedded
+        compare={{ probe, answer }}
+      />
     </div>
   );
 }

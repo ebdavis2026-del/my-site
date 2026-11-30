@@ -1,5 +1,6 @@
 import {
-  ChartResultHeader,
+  ChartConclusion,
+  ChartTitle,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
 import {
@@ -111,6 +112,10 @@ function PairingCenterChart({
 }) {
   const unit = String(probe.scenario.params.unit ?? "cars fixed");
   const byGroup = historyByStaffingGroup(probe);
+  const n1With = (byGroup.get("shop-1-with") ?? []).length;
+  const n2Without = (byGroup.get("shop-2-without") ?? []).length;
+  const n2With = (byGroup.get("shop-2-with") ?? []).length;
+  const n1Without = (byGroup.get("shop-1-without") ?? []).length;
   const shop1Pair = pairHistory(
     byGroup.get("shop-1-with") ?? [],
     byGroup.get("shop-2-without") ?? []
@@ -162,7 +167,8 @@ function PairingCenterChart({
     return Math.round(v).toLocaleString("en-US");
   };
   const markLabel = center === "average" ? "average" : "median";
-  const markColor = "#000000";
+  /** Median/average bar: high-contrast so it reads over the dots. */
+  const markColor = center === "average" ? "#0b2545" : CAPSTONE.median;
   const chartResult =
     `exclusive-pairing history ${markLabel}s — Shop 1 there + Shop 2 not there ` +
     `${fmt(groups[0].centerValue)} ${unit}; Shop 2 there + Shop 1 not there ` +
@@ -173,17 +179,56 @@ function PairingCenterChart({
       id={center === "average" ? "history-vs-average" : "history-vs-median-pairs"}
       className="mt-3 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
     >
-      <ChartResultHeader result={chartResult} embedded />
+      <ChartTitle>
+        {center === "average"
+          ? "History: exclusive pairings vs average"
+          : "History: exclusive pairings vs median"}
+      </ChartTitle>
+      <div className="mb-3 rounded border border-black bg-white px-3 py-2 text-sm text-[#0f172a]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#475569]">
+          How the pairing dots are counted
+        </p>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          <div>
+            <p className="font-semibold text-[#00B050]">
+              Shop 1 choice (Patrick at Shop 1)
+            </p>
+            <p className="mt-1 leading-snug text-[#334155]">
+              {n1With} days Shop 1 with him × {n2Without} days Shop 2 without
+              him
+            </p>
+            <p className="mt-1 font-semibold tabular-nums">
+              {n1With} × {n2Without} = {shop1Pair.length} possible day-sums
+            </p>
+          </div>
+          <div>
+            <p className="font-semibold text-[#0066FF]">
+              Shop 2 choice (Patrick at Shop 2)
+            </p>
+            <p className="mt-1 leading-snug text-[#334155]">
+              {n2With} days Shop 2 with him × {n1Without} days Shop 1 without
+              him
+            </p>
+            <p className="mt-1 font-semibold tabular-nums">
+              {n2With} × {n1Without} = {shop2Pair.length} possible day-sums
+            </p>
+          </div>
+        </div>
+        <p className="mt-2 text-[12px] leading-snug text-[#64748b]">
+          Each dot is one what-if total (one history day from each side added),
+          not a day that both happened together.
+        </p>
+      </div>
       <ChartWithLegend
         items={[
           {
-            label: "Shop 1 there + Shop 2 not there",
+            label: "Green = Shop 1 there + Shop 2 not there",
             color: groups[0].color,
             borderColor: "#000000",
             mark: "dot" as const,
           },
           {
-            label: "Shop 2 there + Shop 1 not there",
+            label: "Blue = Shop 2 there + Shop 1 not there",
             color: groups[1].color,
             borderColor: "#000000",
             mark: "dot" as const,
@@ -191,8 +236,8 @@ function PairingCenterChart({
           {
             label:
               center === "average"
-                ? "Black bar = average"
-                : "Black bar = median",
+                ? "Dark blue bar = average"
+                : "Magenta bar = median",
             color: markColor,
             mark: "solid" as const,
           },
@@ -205,17 +250,7 @@ function PairingCenterChart({
           aria-label={`Combined past pairings: Shop 1 there plus Shop 2 not there, compared with Shop 2 there plus Shop 1 not there. One dot per historical pairing sum, with ${markLabel}s marked.`}
         >
           <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
-          <CapstonePlotPanel w={w} h={h} headerH={padT - 10} />
-          <text
-            x={w / 2}
-            y={24}
-            textAnchor="middle"
-            fontSize="20"
-            fontWeight="700"
-            fill={PLOT_INK}
-          >
-            History: exclusive pairings vs {markLabel}
-          </text>
+          <CapstonePlotPanel w={w} h={h} />
 
           <line x1={padL} y1={padT} x2={padL} y2={h - padB} stroke={PLOT_INK} />
           <line x1={padL} y1={h - padB} x2={w - padR} y2={h - padB} stroke={PLOT_INK} />
@@ -230,7 +265,21 @@ function PairingCenterChart({
             {unit}
           </text>
 
-          {[0, 0.5, 1].map((t) => {
+          {groups.map((g, gi) => (
+            <rect
+              key={`bg-${g.id}`}
+              x={padL + colW * gi + 8}
+              y={padT}
+              width={colW - 16}
+              height={h - padT - padB}
+              fill={g.color}
+              opacity={0.06}
+            />
+          ))}
+
+          {/* Horizontal grid on top of column washes so lines stay visible */}
+          {Array.from({ length: 11 }, (_, i) => {
+            const t = i / 10;
             const v = minY + t * (maxY - minY);
             const yy = y(v);
             return (
@@ -241,10 +290,11 @@ function PairingCenterChart({
                   x2={w - padR}
                   y2={yy}
                   stroke={PLOT_GRID}
-                  strokeWidth={1}
+                  strokeWidth={1.25}
+                  opacity={0.95}
                 />
                 <line x1={padL - 4} y1={yy} x2={padL} y2={yy} stroke={PLOT_INK} />
-                <text x={padL - 8} y={yy + 4} textAnchor="end" fontSize="18" fill={PLOT_INK}>
+                <text x={padL - 8} y={yy + 4} textAnchor="end" fontSize="15" fill={PLOT_INK}>
                   {Math.round(v)}
                 </text>
               </g>
@@ -256,14 +306,6 @@ function PairingCenterChart({
             const lines = g.label.split("\n");
             return (
               <g key={g.id}>
-                <rect
-                  x={padL + colW * gi + 8}
-                  y={padT}
-                  width={colW - 16}
-                  height={h - padT - padB}
-                  fill={g.color}
-                  opacity={0.06}
-                />
                 {g.points.map((p, j) => {
                   // Spread points wider so the pairing scatter reads as many dots,
                   // not one dense mark.
@@ -291,7 +333,7 @@ function PairingCenterChart({
                   x2={padL + colW * (gi + 1) - 8}
                   y2={y(g.centerValue)}
                   stroke={markColor}
-                  strokeWidth={2.5}
+                  strokeWidth={4}
                   strokeLinecap="round"
                 />
                 <text
@@ -299,7 +341,7 @@ function PairingCenterChart({
                   y={y(g.centerValue) - 10}
                   textAnchor="middle"
                   fontSize="18"
-                  fontWeight="700"
+                  fontWeight="800"
                   fill={markColor}
                 >
                   {markLabel} {fmt(g.centerValue)}
@@ -335,8 +377,10 @@ function PairingCenterChart({
       <p className="mt-2 text-sm text-muted">
         This {markLabel} chart compares the two exclusive pairings directly.
         Each dot is one historical pairing sum, and the{" "}
-        black bar is that pairing&apos;s {markLabel}.
+        bold {center === "average" ? "dark blue" : "magenta"} bar is that
+        pairing&apos;s {markLabel}.
       </p>
+      <ChartConclusion result={chartResult} embedded />
     </div>
   );
 }
@@ -404,7 +448,8 @@ function HistoryDotsChart({
     h - padB - ((v - minY) / (maxY - minY || 1)) * (h - padT - padB);
 
   const markLabel = center === "average" ? "average" : "median";
-  const markColor = "#000000";
+  /** Median/average bar: high-contrast so it reads over the dots. */
+  const markColor = center === "average" ? "#0b2545" : CAPSTONE.median;
   /** Averages: one decimal to match DAG draw.mean; medians: whole cars. */
   const fmt = (v: number) => {
     if (center === "average") {
@@ -442,20 +487,37 @@ function HistoryDotsChart({
         : { id: "history-vs-average" })}
       className="mt-3 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
     >
-      <ChartResultHeader result={chartResult} embedded />
+      <ChartTitle>
+        {center === "average"
+          ? "History: staffing groups vs average"
+          : "History: staffing groups vs median"}
+      </ChartTitle>
       <ChartWithLegend
         items={[
-          ...groups.map((g) => ({
-            label: g.label.replace("\n", " · "),
-            color: g.color,
-            borderColor: "#000000",
-            mark: "dot" as const,
-          })),
+          ...groups.map((g) => {
+            const plain = g.label.replace("\n", " · ");
+            const swatch =
+              g.id === "shop-1-with"
+                ? "Green"
+                : g.id === "shop-1-without"
+                  ? "Light green"
+                  : g.id === "shop-2-with"
+                    ? "Blue"
+                    : g.id === "shop-2-without"
+                      ? "Light blue"
+                      : "Color";
+            return {
+              label: `${swatch} = ${plain}`,
+              color: g.color,
+              borderColor: "#000000",
+              mark: "dot" as const,
+            };
+          }),
           {
             label:
               center === "average"
-                ? "Black bar = average"
-                : "Black bar = median",
+                ? "Dark blue bar = average"
+                : "Magenta bar = median",
             color: markColor,
             mark: "solid" as const,
           },
@@ -474,19 +536,7 @@ function HistoryDotsChart({
             height={h}
             fill="var(--capstone-chart-bg)"
           />
-          <CapstonePlotPanel w={w} h={h} headerH={padT - 10} />
-          <text
-            x={w / 2}
-            y={24}
-            textAnchor="middle"
-            fontSize="20"
-            fontWeight="700"
-            fill={PLOT_INK}
-          >
-            {center === "average"
-              ? "History: data vs average — Shop 1 and Shop 2"
-              : "History: data vs median — Shop 1 and Shop 2"}
-          </text>
+          <CapstonePlotPanel w={w} h={h} />
 
           <line x1={padL} y1={padT} x2={padL} y2={h - padB} stroke={PLOT_INK} />
           <line
@@ -506,11 +556,34 @@ function HistoryDotsChart({
           >
             {unit}
           </text>
-          {[0, 0.5, 1].map((t) => {
+          {groups.map((g, gi) => (
+            <rect
+              key={`bg-${g.id}`}
+              x={padL + colW * gi + 8}
+              y={padT}
+              width={colW - 16}
+              height={h - padT - padB}
+              fill={g.color}
+              opacity={0.06}
+            />
+          ))}
+
+          {/* Horizontal grid on top of column washes so lines stay visible */}
+          {Array.from({ length: 11 }, (_, i) => {
+            const t = i / 10;
             const v = minY + t * (maxY - minY);
             const yy = y(v);
             return (
               <g key={t}>
+                <line
+                  x1={padL}
+                  y1={yy}
+                  x2={w - padR}
+                  y2={yy}
+                  stroke={PLOT_GRID}
+                  strokeWidth={1.25}
+                  opacity={0.95}
+                />
                 <line
                   x1={padL - 4}
                   y1={yy}
@@ -522,7 +595,7 @@ function HistoryDotsChart({
                   x={padL - 8}
                   y={yy + 4}
                   textAnchor="end"
-                  fontSize="18"
+                  fontSize="15"
                   fill={PLOT_INK}
                 >
                   {Math.round(v)}
@@ -536,14 +609,6 @@ function HistoryDotsChart({
             const lines = g.label.split("\n");
             return (
               <g key={g.id}>
-                <rect
-                  x={padL + colW * gi + 8}
-                  y={padT}
-                  width={colW - 16}
-                  height={h - padT - padB}
-                  fill={g.color}
-                  opacity={0.06}
-                />
                 {g.points.map((p, j) => {
                   const jitter = ((j % 9) - 4) * 3.5;
                   return (
@@ -567,7 +632,7 @@ function HistoryDotsChart({
                   x2={cx0 + colW * 0.32}
                   y2={y(g.centerValue)}
                   stroke={markColor}
-                  strokeWidth={3}
+                  strokeWidth={4}
                   strokeLinecap="round"
                 />
                 <text
@@ -575,7 +640,7 @@ function HistoryDotsChart({
                   y={y(g.centerValue) - 12}
                   textAnchor="middle"
                   fontSize="18"
-                  fontWeight="700"
+                  fontWeight="800"
                   fill={markColor}
                 >
                   {markLabel} {fmt(g.centerValue)}
@@ -616,8 +681,10 @@ function HistoryDotsChart({
         {groups
           .map((g) => `${g.label.replace("\n", " ")} = ${g.points.length}`)
           .join("; ")}
-        . The black bar is each group&apos;s {markLabel}.
+        . The bold {center === "average" ? "dark blue" : "magenta"} bar is each
+        group&apos;s {markLabel}.
       </p>
+      <ChartConclusion result={chartResult} embedded />
     </div>
   );
 }
@@ -634,25 +701,25 @@ export function HistoryChart({
 }) {
   return (
     <div id="history-charts">
-      <h3 className="mt-6 text-2xl font-extrabold tracking-[0.02em] text-[#0b2545]">
+      <h3 className="mt-6 text-xl font-extrabold tracking-[0.02em] text-[#0b2545]">
         History: data vs median
       </h3>
       <p className="mt-2 max-w-prose text-muted">
         First, compare the two exclusive pairings directly with medians marked
-        in black. Then the original four-group median chart stays below so you
+        in magenta. Then the original four-group median chart stays below so you
         can still see where those pairing medians came from.
       </p>
       <PairingCenterChart probe={probe} center="median" />
-      <h3 className="mt-10 text-2xl font-extrabold tracking-[0.02em] text-[#0b2545]">
+      <h3 className="mt-10 text-xl font-extrabold tracking-[0.02em] text-[#0b2545]">
         History: staffing groups vs median
       </h3>
       <p className="mt-2 max-w-prose text-muted">
-        One dot per past day. The black bar in each column is that group&apos;s
-        median (middle) cars-fixed value.
+        One dot per past day. The magenta bar in each column is that
+        group&apos;s median (middle) cars-fixed value.
       </p>
       <HistoryDotsChart probe={probe} center="median" graded />
 
-      <h3 className="mt-10 text-2xl font-extrabold tracking-[0.02em] text-[#0b2545]">
+      <h3 className="mt-10 text-xl font-extrabold tracking-[0.02em] text-[#0b2545]">
         History: data vs average
       </h3>
       <p className="mt-2 max-w-prose text-muted">
@@ -662,7 +729,7 @@ export function HistoryChart({
       </p>
       <PairingCenterChart probe={probe} center="average" />
 
-      <h3 className="mt-10 text-2xl font-extrabold tracking-[0.02em] text-[#0b2545]">
+      <h3 className="mt-10 text-xl font-extrabold tracking-[0.02em] text-[#0b2545]">
         History: staffing groups vs average
       </h3>
       <p className="mt-2 max-w-prose text-muted">

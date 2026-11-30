@@ -2,8 +2,8 @@
  * Shared capstone data colors — one meaning per hue across every chart.
  *
  * Shop 1 = green, Shop 2 = blue, average/ref = amber,
- * shortfall/need = red, recommended chrome = pink,
- * DAG path outline = pink, selected list words = soft green.
+ * shortfall/need = red, recommended chrome = green,
+ * legend frame = magenta, selected list words = green.
  */
 export const CAPSTONE = {
   shop1: "#00B050",
@@ -16,13 +16,15 @@ export const CAPSTONE = {
   shortfallEdge: "#FF0000",
   need: "#b91c1c",
   accentPink: "#f9a8d4",
-  /** Vivid pink for recommended-path rings on the DAG graph. */
-  pathPink: "#f472b6",
+  /** Green for recommended-path rings on the DAG graph. */
+  pathPink: "#15803d",
+  /** Recommended chrome / path outline. */
+  recommended: "#15803d",
   accentRed: "#dc2626",
   frameMagenta: "#c2185b",
   pathGreen: "#4ade80",
   pathGreenText: "#86efac",
-  /** Black ink on the shared white plot panel (not remapped by CSS). */
+  /** Black ink on the shared plot panel (not remapped by CSS). */
   plotInk: "#0a0a0a",
 } as const;
 

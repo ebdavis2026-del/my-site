@@ -1,8 +1,9 @@
 import type { CapstoneAnswer, CapstoneProbe, DagNode } from "@/lib/capstone-helpers";
 import { CAPSTONE } from "@/lib/capstone-colors";
 import {
+  ChartConclusion,
   ChartResultBanner,
-  ChartResultHeader,
+  ChartTitle,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
 import { CapstonePlotPanel } from "@/components/capstone/CapstonePlotPanel";
@@ -186,12 +187,12 @@ export function RecipeDag({
   const edges = probe.dag.edges;
   const rows = orderRows(probe);
 
-  const boxW = 156;
-  const boxH = 64;
-  const gapX = 14;
-  const gapY = 58;
+  const boxW = 176;
+  const boxH = 78;
+  const gapX = 16;
+  const gapY = 62;
   const padX = 36;
-  const padTop = 36;
+  const padTop = 28;
   const padBottom = 36;
   const slotCount = Math.max(rows[0].length, rows[1].length, 1);
   const slotW = boxW + gapX;
@@ -335,6 +336,16 @@ export function RecipeDag({
     arrows: edges.filter(([, to]) => to === r.id).length,
   }));
 
+  const chartResult =
+    `both options stay readable; green outline marks the full recommended path for ${choiceLabel}` +
+    (resultNum != null
+      ? ` — from averages down through days into box ${resultNum}`
+      : "") +
+    ` (${nodes.length} boxes, ${edges.length} arrows` +
+    (resultArrowCounts.every((r) => r.arrows === 2)
+      ? "; each total has two feeder arrows)"
+      : ")");
+
   return (
     <div
       id="recipe-dag-result"
@@ -342,19 +353,9 @@ export function RecipeDag({
       data-nodes={nodes.length}
       className="capstone-dag mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
     >
-      <ChartResultHeader
-        result={
-          `both options stay readable; blue outline marks the full recommended path for ${choiceLabel}` +
-          (resultNum != null
-            ? ` — from averages down through days into box ${resultNum}`
-            : "") +
-          ` (${nodes.length} boxes, ${edges.length} arrows` +
-          (resultArrowCounts.every((r) => r.arrows === 2)
-            ? "; each total has two feeder arrows)"
-            : ")")
-        }
-        embedded
-      />
+      <ChartTitle>
+        Recipe DAG — averages feed daily cars, which feed quarter totals
+      </ChartTitle>
       <ChartWithLegend
         items={[
           {
@@ -376,9 +377,9 @@ export function RecipeDag({
             mark: "swatch",
           },
           {
-            label: "Recommended path (blue)",
-            color: CAPSTONE.shop2,
-            borderColor: CAPSTONE.shop2,
+            label: "Recommended path (green)",
+            color: CAPSTONE.recommended,
+            borderColor: CAPSTONE.recommended,
             mark: "solid",
           },
         ]}
@@ -399,7 +400,7 @@ export function RecipeDag({
               markerHeight="8"
               orient="auto"
             >
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#1f2937" />
             </marker>
           </defs>
           <CapstonePlotPanel w={w} h={h} variant="dag" />
@@ -423,7 +424,7 @@ export function RecipeDag({
                   <path
                     d={d}
                     fill="none"
-                    stroke={CAPSTONE.shop2}
+                    stroke={CAPSTONE.recommended}
                     strokeWidth={8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -432,8 +433,8 @@ export function RecipeDag({
                 <path
                   d={d}
                   fill="none"
-                  stroke="#475569"
-                  strokeWidth={2}
+                  stroke="#1f2937"
+                  strokeWidth={2.25}
                   markerEnd="url(#recipe-arrow)"
                 />
               </g>
@@ -453,7 +454,7 @@ export function RecipeDag({
                     onPath ? " — on the recommended path" : ""
                   }`}
                 </title>
-                {/* Blue outline around recommended-path boxes. */}
+                {/* Green outline around recommended-path boxes. */}
                 {onPath ? (
                   <rect
                     x={p.x - 5}
@@ -462,7 +463,7 @@ export function RecipeDag({
                     height={p.h + 10}
                     rx={11}
                     fill="none"
-                    stroke={CAPSTONE.shop2}
+                    stroke={CAPSTONE.recommended}
                     strokeWidth={7}
                   />
                 ) : null}
@@ -480,10 +481,10 @@ export function RecipeDag({
                   <text
                     key={li}
                     x={p.cx}
-                    y={p.cy + (li - (lines.length - 1) / 2) * 15}
+                    y={p.cy + (li - (lines.length - 1) / 2) * 19}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize="14"
+                    fontSize="17"
                     fontWeight="800"
                     fill="#000000"
                     stroke="#ffffff"
@@ -528,7 +529,7 @@ export function RecipeDag({
           <strong>
             {resultNum} ({choiceLabel} total)
           </strong>
-          , follow the blue outline all the way up through boxes{" "}
+          , follow the green outline all the way up through boxes{" "}
           {pathNums.join(", ")} (days → averages).
           {thinOnPath.length > 0 ? (
             <>
@@ -552,6 +553,7 @@ export function RecipeDag({
         </p>
       ) : null}
 
+      <ChartConclusion result={chartResult} embedded />
       <ChartResultBanner probe={probe} answer={answer} />
     </div>
   );

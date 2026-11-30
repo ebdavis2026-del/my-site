@@ -1,5 +1,6 @@
 import {
-  ChartResultHeader,
+  ChartConclusion,
+  ChartTitle,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
 import { CapstonePlotPanel } from "@/components/capstone/CapstonePlotPanel";
@@ -7,14 +8,14 @@ import type { CapstoneAnswer, CapstoneProbe } from "@/lib/capstone-helpers";
 
 import { CAPSTONE } from "@/lib/capstone-colors";
 
-/** Blue = recommended path; grey = the other branch. */
-const PATH_BLUE = CAPSTONE.shop2;
-const PATH_GREY = "#94a3b8";
+/** Green = recommended path; grey = the other branch. */
+const PATH_REC = CAPSTONE.recommended;
+const PATH_GREY = "#4b5563";
 
 /**
  * Causal story for Patrick's staffing choice.
  * Short names in nodes; full plain sentences listed under.
- * Blue outline marks the recommended path; grey shows the other side.
+ * Green outline marks the recommended path; grey shows the other side.
  */
 export function StoryDag({
   probe,
@@ -37,116 +38,96 @@ export function StoryDag({
   };
 
   // Top → bottom so the story reads down the page (not sideways).
+  // Circles stay inset so outlines sit fully inside the white panel.
   const nodes: Node[] = [
     {
       id: "choice",
       num: 1,
-      short: "Executive makes an appearance",
+      short: "Patrick makes an appearance",
       plain: "Patrick works at only one shop each day (exclusive choice).",
       x: 380,
-      y: 50,
+      y: 88,
       kind: "decision",
-      hw: 110,
-      hh: 40,
+      hw: 118,
+      hh: 42,
     },
     {
       id: "opt1",
       num: 2,
-      short: "Owner works at Shop 1",
+      short: "Patrick works at Shop 1",
       plain: "Choosing Shop 1 means Patrick works at Shop 1 that day.",
-      x: 200,
-      y: 210,
+      x: 210,
+      y: 240,
       kind: "chance",
-      hw: 78,
-      hh: 60,
+      hw: 62,
+      hh: 50,
     },
     {
       id: "opt2",
       num: 3,
-      short: "Owner works at Shop 2",
+      short: "Patrick works at Shop 2",
       plain: "Choosing Shop 2 means Patrick works at Shop 2 that day.",
-      x: 560,
-      y: 210,
+      x: 550,
+      y: 240,
       kind: "chance",
-      hw: 78,
-      hh: 60,
+      hw: 62,
+      hh: 50,
     },
     {
       id: "s1with",
       num: 4,
       short: "Shop 1 with Appearance",
       plain: "Shop 1 fixes cars that day with Patrick there.",
-      x: 95,
-      y: 400,
+      x: 120,
+      y: 430,
       kind: "chance",
-      hw: 78,
-      hh: 60,
+      hw: 62,
+      hh: 50,
     },
     {
       id: "s2without",
       num: 5,
       short: "Shop 2 without Appearance",
       plain: "Shop 2 still fixes cars that day without Patrick.",
-      x: 275,
-      y: 400,
+      x: 290,
+      y: 430,
       kind: "chance",
-      hw: 78,
-      hh: 60,
+      hw: 62,
+      hh: 50,
     },
     {
       id: "s2with",
       num: 6,
       short: "Shop 2 with Appearance",
       plain: "Shop 2 fixes cars that day with Patrick there.",
-      x: 485,
-      y: 400,
+      x: 470,
+      y: 430,
       kind: "chance",
-      hw: 78,
-      hh: 60,
+      hw: 62,
+      hh: 50,
     },
     {
       id: "s1without",
       num: 7,
       short: "Shop 1 without Appearance",
       plain: "Shop 1 still fixes cars that day without Patrick.",
-      x: 665,
-      y: 400,
+      x: 640,
+      y: 430,
       kind: "chance",
-      hw: 78,
-      hh: 60,
+      hw: 62,
+      hh: 50,
     },
     {
       id: "cars",
       num: 8,
-      short: "Cars Repaired/Fixed",
-      plain: "Cars fixed that day from both shops add together.",
+      short: "Quota set",
+      plain:
+        "Cars fixed that day from both shops add together toward the quarter quota.",
       x: 380,
-      y: 590,
-      kind: "chance",
-      hw: 78,
-      hh: 60,
-    },
-    {
-      id: "quotaMet",
-      num: 9,
-      short: "Quota Met",
-      plain: "The quarter total reaches at least 3,660 cars fixed.",
-      x: 240,
-      y: 780,
+      y: 620,
       kind: "outcome",
-      hw: 72,
-      hh: 60,
-    },
-    {
-      id: "quotaNotMet",
-      num: 10,
-      short: "Quota Not Met",
-      plain: "The quarter total falls short of 3,660 cars fixed.",
-      x: 520,
-      y: 780,
-      kind: "outcome",
-      hw: 72,
-      hh: 60,
+      hw: 62,
+      hh: 50,
     },
   ];
 
@@ -157,19 +138,20 @@ export function StoryDag({
     ["opt1", "s2without"],
     ["opt2", "s2with"],
     ["opt2", "s1without"],
+    // Exclusive pairing links: shop-with and the other shop-without go together.
+    ["s1with", "s2without"],
+    ["s2with", "s1without"],
     ["s1with", "cars"],
     ["s2without", "cars"],
     ["s2with", "cars"],
     ["s1without", "cars"],
-    ["cars", "quotaMet"],
-    ["cars", "quotaNotMet"],
   ];
 
   const recommendShop1 = answer.action !== "shop-2";
   const recommendedPath = new Set(
     recommendShop1
-      ? ["choice", "opt1", "s1with", "s2without", "cars", "quotaMet"]
-      : ["choice", "opt2", "s2with", "s1without", "cars", "quotaMet"]
+      ? ["choice", "opt1", "s1with", "s2without", "cars"]
+      : ["choice", "opt2", "s2with", "s1without", "cars"]
   );
 
   const choiceLabel =
@@ -178,7 +160,7 @@ export function StoryDag({
 
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
   const w = 760;
-  const h = 880;
+  const h = 740;
 
   const fill = (kind: Kind) =>
     kind === "decision" ? "#fffbeb" : kind === "outcome" ? "#ffffff" : "#f0f9ff";
@@ -202,7 +184,7 @@ export function StoryDag({
   /** Wrap labels so they stay inside the circle. */
   function boxLines(n: Node): string[] {
     const words = n.short.split(/\s+/);
-    const maxChars = n.kind === "decision" ? 18 : 11;
+    const maxChars = n.kind === "decision" ? 16 : 10;
     const lines: string[] = [];
     let cur = "";
     for (const word of words) {
@@ -218,11 +200,10 @@ export function StoryDag({
     return lines.length ? lines : [n.short];
   }
 
-  function labelFontSize(n: Node, lines: string[]): number {
-    if (n.kind === "decision") return 13;
-    if (lines.length >= 3) return 11;
-    if (lines.some((l) => l.length > 12)) return 12;
-    return 13;
+  function labelFontSize(n: Node, _lines: string[]): number {
+    // Smaller circles, larger words.
+    if (n.kind !== "decision") return 15;
+    return 17;
   }
 
   const pathNums = nodes
@@ -230,17 +211,16 @@ export function StoryDag({
     .map((n) => n.num)
     .sort((a, b) => a - b);
 
+  const chartResult = `numbered story for the exclusive choice; green path = ${choiceLabel} recommendation; grey = the other branch (boxes ${pathNums.join(", ")})`;
+
   return (
     <div
       id="causal-story-dag"
       className="capstone-dag mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
     >
-      <ChartResultHeader
-        result={
-          `numbered story for the exclusive choice; blue path = ${choiceLabel} recommendation; grey = the other branch (boxes ${pathNums.join(", ")})`
-        }
-        embedded
-      />
+      <ChartTitle>
+        Causal story — exclusive daily choice down to Quota set
+      </ChartTitle>
       <ChartWithLegend
         items={[
           {
@@ -256,15 +236,15 @@ export function StoryDag({
             mark: "swatch",
           },
           {
-            label: "Quota Met / Not Met",
+            label: "Quota set",
             color: "#e0e7ff",
             borderColor: "#3730a3",
             mark: "swatch",
           },
           {
-            label: "Recommended path (blue)",
-            color: PATH_BLUE,
-            borderColor: PATH_BLUE,
+            label: "Recommended path (green)",
+            color: PATH_REC,
+            borderColor: PATH_REC,
             mark: "solid",
           },
           {
@@ -279,20 +259,9 @@ export function StoryDag({
           viewBox={`0 0 ${w} ${h}`}
           width="100%"
           role="img"
-          aria-label="Patrick works at one shop per day. Choosing Shop 1 means Shop 1 with Patrick and Shop 2 without him. Choosing Shop 2 means Shop 2 with Patrick and Shop 1 without him. Both shops' cars that day add to the quarter total, which must reach at least 3,660 cars. Recommended path outlined in blue."
+          aria-label="Patrick works at one shop per day. Choosing Shop 1 means Shop 1 with Patrick and Shop 2 without him. Choosing Shop 2 means Shop 2 with Patrick and Shop 1 without him. Both shops' cars that day add toward the quarter Quota set. Recommended path outlined in green."
         >
           <CapstonePlotPanel w={w} h={h} variant="dag" />
-
-          <text
-            x={380}
-            y={18}
-            textAnchor="middle"
-            fontSize="13"
-            fontWeight="700"
-            fill="#b91c1c"
-          >
-            exclusive ↓
-          </text>
 
           {edges.map(([from, to]) => {
             const a = byId[from];
@@ -320,8 +289,8 @@ export function StoryDag({
             const leftY = baseY + ux * half;
             const rightX = baseX + uy * half;
             const rightY = baseY - ux * half;
-            // Blue = recommended side; grey = the other side (both always drawn).
-            const edgeColor = onPath ? PATH_BLUE : PATH_GREY;
+            // Green = recommended side; grey = the other side (both always drawn).
+            const edgeColor = onPath ? PATH_REC : PATH_GREY;
             return (
               <g key={`${from}-${to}`}>
                 <line
@@ -361,7 +330,7 @@ export function StoryDag({
                       height={n.hh * 2 + 8}
                       rx={6}
                       fill="none"
-                      stroke={PATH_BLUE}
+                      stroke={PATH_REC}
                       strokeWidth={5}
                     />
                   ) : (
@@ -370,7 +339,7 @@ export function StoryDag({
                       cy={n.y}
                       r={n.hw + 4}
                       fill="none"
-                      stroke={PATH_BLUE}
+                      stroke={PATH_REC}
                       strokeWidth={5}
                     />
                   )
@@ -398,7 +367,7 @@ export function StoryDag({
                 )}
                 {lines.map((line, i) => {
                   const fs = labelFontSize(n, lines);
-                  const gap = fs + 2;
+                  const gap = fs + 3;
                   return (
                     <text
                       key={i}
@@ -440,9 +409,9 @@ export function StoryDag({
       </ol>
 
       <p className="mt-3 max-w-prose text-base text-[#0f172a]">
-        Trace the recommendation: follow the blue path from
+        Trace the recommendation: follow the green path from
         box <strong>1</strong> through the {choiceLabel} branch (boxes{" "}
-        {pathNums.join(", ")}) all the way to Quota Met. The grey path is the
+        {pathNums.join(", ")}) all the way to Quota set. The grey path is the
         other shop.
       </p>
     </div>
