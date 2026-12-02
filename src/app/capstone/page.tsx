@@ -201,6 +201,39 @@ export default async function CapstonePage() {
           </div>
         </div>
 
+      <section id="causal-story" className="mt-4">
+        <h2 className="border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+          The Causal Story
+        </h2>
+        <p className="mt-2 max-w-prose text-muted">
+          Patrick works at only one shop each day, so choosing Shop 1 means
+          Patrick is present at Shop 1, so he is not present at Shop 2. This is
+          the same in reverse should he choose to work at Shop 2. This enables
+          both shops to fix cars each day. The goal is, given that there are{" "}
+          {periodDays} days in a quarter, when he chooses a shop he chooses to
+          work in each day, what selection will enable the quota of{" "}
+          {probe.limit.atLeast.toLocaleString("en-US")} car repairs to occur by
+          the end of the quarter.
+        </p>
+        <StoryDag probe={probe} answer={answer} />
+      </section>
+
+      <section id="histograms" className="mt-4 scroll-mt-8">
+        <h2 className="border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
+          Histograms: How the Two Options Compare
+        </h2>
+        <p className="mt-2 max-w-prose text-muted">
+          Each panel is a histogram of about 10,000 simulated quarters for
+          that shop, on the same scale. Red bars fall short of the floor.
+          The red dashed line is {probe.limit.atLeast.toLocaleString("en-US")}{" "}
+          {unit}.
+        </p>
+        <OutcomeChart probe={probe} answer={answer} series={fullSeries} />
+      </section>
+
+      <section id="cars-fixed" className="mt-4">
+        <RecommendationQuarterChart probe={probe} answer={answer} />
+      </section>
 
       <section className="mt-4">
         <h2 className="border-b-2 border-[#1f2937] pb-2 text-2xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
