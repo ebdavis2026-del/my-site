@@ -4,7 +4,7 @@
   "domain": "staffing",
   "yours": true,
   "scenario": {
-    "narrative": "Patrick owns two auto repair shops, Shop 1 and Shop 2. Next quarter (60 working days) he will work at one of them every day. The history shows each past day at each shop: whether Patrick was there and how many cars the shop fixed. Patrick needs the two shops together to fix at least 3,660 cars next quarter. He can accept falling short 1 quarter in 10, but not more often. The question is which shop should he work at.",
+    "narrative": "Patrick owns two auto repair shops, Shop 1 and Shop 2. Next quarter (60 working days) he will work at one of them every day. The history shows each past day at each shop, whether Patrick was there and how many cars the shop fixed. Patrick needs the two shops together to fix at least 3,660 cars next quarter. He can accept falling short 1 quarter in 10, but not more often. The question is which shop should he work at.",
     "params": {
       "reader": "Patrick",
       "unit": "cars fixed",

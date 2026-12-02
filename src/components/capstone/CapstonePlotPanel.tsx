@@ -1,6 +1,8 @@
-const EDGE = 8;
-/** DAGs: keep nodes fully inside the white panel. */
-const DAG_SIDE = 8;
+const EDGE = 16;
+/** DAGs: keep the whole graph inside the framed panel. */
+const DAG_PAD = 16;
+/** Plot frame: moved in a little from the chart edge. */
+const TOP = 8;
 
 /**
  * Shared reading panel for every SVG chart in the capstone packet.
@@ -13,25 +15,24 @@ export function CapstonePlotPanel({
 }: {
   w: number;
   h: number;
-  /** `dag` = light grey with a little left/right margin around the graph. */
+  /** `dag` = light grey frame with margin so nodes stay inside. */
   variant?: "plot" | "dag";
 }) {
   /** Plots: flush left so the y-axis label has the chart ground behind it. */
-  const left = variant === "dag" ? DAG_SIDE : 0;
-  const right = variant === "dag" ? DAG_SIDE : EDGE;
-  const bottom = EDGE;
+  const left = variant === "dag" ? DAG_PAD : EDGE;
+  const right = variant === "dag" ? DAG_PAD : EDGE;
+  const top = TOP;
+  const bottom = variant === "dag" ? DAG_PAD : EDGE;
   const panelW = Math.max(0, w - left - right);
-  const panelH = Math.max(0, h - bottom);
+  const panelH = Math.max(0, h - top - bottom);
 
   return (
     <rect
       x={left}
-      y={0}
+      y={top}
       width={panelW}
       height={panelH}
-      fill="var(--capstone-chart-bg)"
-      stroke="#000000"
-      strokeWidth={2.5}
+      fill={variant === "dag" ? "transparent" : "var(--capstone-chart-bg)"}
     />
   );
 }

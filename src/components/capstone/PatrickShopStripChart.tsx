@@ -1,5 +1,4 @@
 import {
-  ChartConclusion,
   ChartTitle,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
@@ -10,11 +9,12 @@ import {
   PLOT_INK,
   PLOT_MUTED,
 } from "@/components/capstone/CapstonePlotPanel";
-import { CAPSTONE } from "@/lib/capstone-colors";
-import type { CapstoneProbe, Row } from "@/lib/capstone-helpers";
-
-const PAIR1 = "#d3d3d3"; // Shop 1 with + Shop 2 without
-const PAIR2 = "#9932cc"; // Shop 2 with + Shop 1 without
+import { CAPSTONE, STAFFING_COLORS } from "@/lib/capstone-colors";
+import type {
+  CapstoneAnswer,
+  CapstoneProbe,
+  Row,
+} from "@/lib/capstone-helpers";
 
 function outcomeValue(row: Row): number {
   for (const key of ["cars", "sales", "units", "revenue", "y", "demand", "profit"]) {
@@ -27,9 +27,11 @@ function outcomeValue(row: Row): number {
   return 0;
 }
 
-function mean(values: number[]): number {
+function median(values: number[]): number {
   if (values.length === 0) return 0;
-  return values.reduce((a, b) => a + b, 0) / values.length;
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
 /** Stable jitter in [-0.5, 0.5] from index (no Math.random — SSR-safe). */
@@ -48,110 +50,87 @@ function groupValues(
     .map(outcomeValue);
 }
 
-/** Every a+b pairing sum (same method as HistoryChart — numbers stay traceable). */
-function pairHistory(a: number[], b: number[]): number[] {
-  const out: number[] = [];
-  for (const av of a) {
-    for (const bv of b) out.push(av + bv);
-  }
-  return out;
-}
-
 type Piece = {
-  id: string;
-  label: string;
-  values: number[];
-  mean: number;
-};
-
-type PairCol = {
-  id: string;
+  id: keyof typeof STAFFING_COLORS;
   label: string;
   shortLabel: string;
   color: string;
-  left: Piece;
-  right: Piece;
-  points: number[];
-  mean: number;
+  values: number[];
+  median: number;
 };
 
-function buildPieces(probe: CapstoneProbe): {
-  pieces: Piece[];
-  pairs: PairCol[];
-} {
-  const s1With: Piece = {
-    id: "shop-1-with",
-    label: "Shop 1 with Patrick",
-    values: groupValues(probe, 1, 1),
-    mean: 0,
-  };
-  s1With.mean = mean(s1With.values);
+function colorWord(id: Piece["id"]): string {
+  if (id === "shop-1-with") return "Green";
+  if (id === "shop-1-without") return "Light green";
+  if (id === "shop-2-with") return "Blue";
+  return "Light blue";
+}
 
-  const s2Without: Piece = {
-    id: "shop-2-without",
-    label: "Shop 2 without Patrick",
-    values: groupValues(probe, 2, 0),
-    mean: 0,
-  };
-  s2Without.mean = mean(s2Without.values);
-
-  const s2With: Piece = {
-    id: "shop-2-with",
-    label: "Shop 2 with Patrick",
-    values: groupValues(probe, 2, 1),
-    mean: 0,
-  };
-  s2With.mean = mean(s2With.values);
-
-  const s1Without: Piece = {
-    id: "shop-1-without",
-    label: "Shop 1 without Patrick",
-    values: groupValues(probe, 1, 0),
-    mean: 0,
-  };
-  s1Without.mean = mean(s1Without.values);
-
-  const pair1Points = pairHistory(s1With.values, s2Without.values);
-  const pair2Points = pairHistory(s2With.values, s1Without.values);
-
-  const pairs: PairCol[] = [
+function buildPieces(probe: CapstoneProbe): Piece[] {
+  const defs: {
+    id: Piece["id"];
+    label: string;
+    shortLabel: string;
+    shop: number;
+    patrick: 0 | 1;
+  }[] = [
     {
-      id: "shop-1-choice",
-      label: "Shop 1 with him + Shop 2 without him",
-      shortLabel: "Shop 1 choice",
-      color: PAIR1,
-      left: s1With,
-      right: s2Without,
-      points: pair1Points,
-      mean: mean(pair1Points),
+      id: "shop-1-with",
+      label: "Shop 1 with Patrick",
+      shortLabel: "Shop 1 with Patrick",
+      shop: 1,
+      patrick: 1,
     },
     {
-      id: "shop-2-choice",
-      label: "Shop 2 with him + Shop 1 without him",
-      shortLabel: "Shop 2 choice",
-      color: PAIR2,
-      left: s2With,
-      right: s1Without,
-      points: pair2Points,
-      mean: mean(pair2Points),
+      id: "shop-1-without",
+      label: "Shop 1 without Patrick",
+      shortLabel: "Shop 1 without Patrick",
+      shop: 1,
+      patrick: 0,
+    },
+    {
+      id: "shop-2-with",
+      label: "Shop 2 with Patrick",
+      shortLabel: "Shop 2 with Patrick",
+      shop: 2,
+      patrick: 1,
+    },
+    {
+      id: "shop-2-without",
+      label: "Shop 2 without Patrick",
+      shortLabel: "Shop 2 without Patrick",
+      shop: 2,
+      patrick: 0,
     },
   ];
 
-  return {
-    pieces: [s1With, s2Without, s2With, s1Without],
-    pairs,
-  };
+  return defs.map((d) => {
+    const values = groupValues(probe, d.shop, d.patrick);
+    return {
+      id: d.id,
+      label: d.label,
+      shortLabel: d.shortLabel,
+      color: STAFFING_COLORS[d.id],
+      values,
+      median: median(values),
+    };
+  });
 }
 
 /**
- * Traceable exclusive-pairing strip plot:
- * 1) four staffing groups listed with n + mean
- * 2) two chart categories = those groups added (Shop 1 choice / Shop 2 choice)
- * 3) legend on the right of the graph body (not drawn on the plot)
+ * Strip plot of the four staffing groups from history (same style as before:
+ * jittered dots + black average ticks), so with/without Patrick stay separate
+ * for each shop on one chart.
  */
-export function PatrickShopStripChart({ probe }: { probe: CapstoneProbe }) {
+export function PatrickShopStripChart({
+  probe,
+  answer,
+}: {
+  probe: CapstoneProbe;
+  answer?: CapstoneAnswer;
+}) {
   const unit = String(probe.scenario.params.unit ?? "cars fixed");
-  const { pieces, pairs } = buildPieces(probe);
+  const pieces = buildPieces(probe);
   const fmt = (v: number) => {
     const r = Math.round(v * 10) / 10;
     return Number.isInteger(r)
@@ -161,132 +140,103 @@ export function PatrickShopStripChart({ probe }: { probe: CapstoneProbe }) {
           maximumFractionDigits: 1,
         });
   };
-  const fmtDelta = (v: number) => `${v >= 0 ? "+" : ""}${fmt(v)}`;
-
-  if (pairs.every((p) => p.points.length === 0)) {
+  if (pieces.every((p) => p.values.length === 0)) {
     return (
-      <div className="mt-4 rounded-lg capstone-chart p-4 shadow-md">
-        <ChartTitle>Exclusive pairings from history</ChartTitle>
+      <div className="mt-0 rounded-lg capstone-chart p-1 shadow-md">
+        <ChartTitle>Staffing groups from history</ChartTitle>
         <p className="mt-2 text-sm text-[#64748b]">No history rows to plot.</p>
       </div>
     );
   }
 
-  const allVals = pairs.flatMap((p) => p.points);
+  const allVals = pieces.flatMap((p) => p.values);
   const minY = 0;
   const maxY = Math.max(...allVals, 1) * 1.1;
 
   const padL = 56;
   const padR = 28;
-  const padT = 48;
-  const padB = 72;
+  const padT = 30;
+  const padB = 42;
   const w = 720;
   const h = 420;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
   const plotBottom = h - padB;
-  const colW = plotW / pairs.length;
+  const colW = plotW / pieces.length;
   const jitterSpan = colW * 0.28;
 
   const y = (v: number) =>
     padT + plotH - ((v - minY) / (maxY - minY || 1)) * plotH;
-  const yTicks = 13;
+  const yTicks = 5;
 
-  const delta = pairs[0].mean - pairs[1].mean;
-  const title =
-    Math.abs(delta) < 0.05
-      ? "Both exclusive pairings average about the same cars per day"
-      : delta > 0
-        ? `Shop 1 choice averages about ${fmtDelta(delta)} more cars/day than Shop 2 choice`
-        : `Shop 2 choice averages about ${fmtDelta(-delta)} more cars/day than Shop 1 choice`;
-
-  const chartResult = pairs
+  const s1With = pieces[0];
+  const s1Without = pieces[1];
+  const s2With = pieces[2];
+  const s2Without = pieces[3];
+  const groupSummary = pieces
     .map(
       (p) =>
-        `${p.shortLabel}: mean ${fmt(p.mean)} ${unit}/day ` +
-        `(${p.left.label} mean ${fmt(p.left.mean)} + ${p.right.label} mean ${fmt(p.right.mean)}; ` +
-        `${p.left.values.length}×${p.right.values.length}=${p.points.length} pair sums)`
+        `${p.label}: median ${fmt(p.median)} ${unit}/day ` +
+        `(${p.values.length} past days)`
     )
     .join(" · ");
 
+  // Pairing totals noted for exclusivity — not plotted as lumped columns.
+  const choice1 = s1With.median + s2Without.median;
+  const choice2 = s2With.median + s1Without.median;
+  const periodDays = Number(probe.scenario.params.periodLength) || 60;
+  const quarter1 = Math.round(choice1 * periodDays);
+  const quarter2 = Math.round(choice2 * periodDays);
+  const fmtWhole = (v: number) => Math.round(v).toLocaleString("en-US");
+  const quota = probe.limit.atLeast;
+  const s1Meets = quarter1 >= quota;
+  const s2Meets = quarter2 >= quota;
+  const recommended =
+    answer?.action === "shop-2"
+      ? "Shop 2"
+      : answer?.action === "shop-1"
+        ? "Shop 1"
+        : null;
   return (
-    <div id="patrick-shop-strip" className="mt-4 rounded-lg capstone-chart p-4 shadow-md">
-      <ChartTitle>{title}</ChartTitle>
-
-      {/* Trace table: four groups listed separately before the two chart categories */}
-      <div className="mb-3 overflow-x-auto rounded border border-black bg-white px-3 py-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#475569]">
-          Building blocks (listed separately so numbers can be traced)
-        </p>
-        <table className="mt-1.5 w-full border-collapse text-sm text-[#0f172a]">
-          <thead>
-            <tr className="border-b border-[#e5e7eb] text-left text-[12px] text-[#64748b]">
-              <th className="py-1 pr-3 font-semibold">Group</th>
-              <th className="py-1 pr-3 font-semibold">Past days (n)</th>
-              <th className="py-1 pr-3 font-semibold">Mean {unit}/day</th>
-              <th className="py-1 font-semibold">Used in</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pieces.map((piece) => {
-              const usedIn = pairs
-                .filter((p) => p.left.id === piece.id || p.right.id === piece.id)
-                .map((p) => p.shortLabel)
-                .join(", ");
-              return (
-                <tr key={piece.id} className="border-b border-[#f1f5f9]">
-                  <td className="py-1.5 pr-3 font-medium">{piece.label}</td>
-                  <td className="py-1.5 pr-3 tabular-nums">{piece.values.length}</td>
-                  <td className="py-1.5 pr-3 tabular-nums font-semibold">
-                    {fmt(piece.mean)}
-                  </td>
-                  <td className="py-1.5 text-[#475569]">{usedIn || "—"}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <p className="mt-2 text-[12px] leading-snug text-[#64748b]">
-          Chart categories add those means for the exclusive day:{" "}
-          <strong className="text-[#0f172a]">
-            Shop 1 choice = {fmt(pieces[0].mean)} + {fmt(pieces[1].mean)} ≈{" "}
-            {fmt(pieces[0].mean + pieces[1].mean)}
-          </strong>
-          {" · "}
-          <strong className="text-[#0f172a]">
-            Shop 2 choice = {fmt(pieces[2].mean)} + {fmt(pieces[3].mean)} ≈{" "}
-            {fmt(pieces[2].mean + pieces[3].mean)}
-          </strong>
-          . Dots are every history pair-sum ({pairs[0].points.length} and{" "}
-          {pairs[1].points.length}); black ticks are those clouds&apos; means.
-        </p>
-      </div>
-
+    <div id="patrick-shop-strip" className="mt-0 rounded-lg capstone-chart p-1 shadow-md">
+      <h3
+        className="mb-4 border-b-4 border-[#0a0a0a] px-2 py-6 text-center text-2xl font-bold sm:text-3xl"
+        style={{ color: "#000000", fontFamily: "Arial, Helvetica, sans-serif" }}
+      >
+        Cars Fixed By Day For Each Shop
+      </h3>
       <ChartWithLegend
         items={[
+          ...(["shop-1-with", "shop-2-without", "shop-2-with", "shop-1-without"] as const)
+            .map((id) => pieces.find((p) => p.id === id)!)
+            .filter(Boolean)
+            .map((p) => ({
+              label: `${colorWord(p.id)} = ${
+                p.id === "shop-2-without" || p.id === "shop-1-without"
+                  ? p.label.replace("without", "with").replace(
+                      "Patrick",
+                      "Patrick away",
+                    )
+                  : p.label
+              } · ${fmt(p.median)}`,
+              color: p.color,
+              mark: "dot" as const,
+            })),
           {
-            label: "Green = Shop 1 with him + Shop 2 without him",
-            color: PAIR1,
-            borderColor: "#6b7280",
-            mark: "dot",
-          },
-          {
-            label: "Blue = Shop 2 with him + Shop 1 without him",
-            color: PAIR2,
-            mark: "dot",
-          },
-          {
-            label: "Black = group mean",
+            label: `Black line = median ${unit} by day for that group`,
             color: CAPSTONE.plotInk,
-            mark: "solid",
+            mark: "solid" as const,
           },
         ]}
       >
         <svg
           viewBox={`0 0 ${w} ${h}`}
           width="100%"
+          height="auto"
+          preserveAspectRatio="xMidYMin meet"
+          style={{ display: "block", height: "auto", maxWidth: "100%" }}
           role="img"
-          aria-label={`Exclusive pairing strip plot. ${chartResult}`}
+          aria-label={`Four staffing groups strip plot. ${groupSummary}.`}
         >
           <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
           <CapstonePlotPanel w={w} h={h} />
@@ -308,7 +258,7 @@ export function PatrickShopStripChart({ probe }: { probe: CapstoneProbe }) {
                   x={padL - 10}
                   y={yy + 4}
                   textAnchor="end"
-                  fontSize="15"
+                  fontSize="12"
                   fill={PLOT_MUTED}
                 >
                   {Math.round(v)}
@@ -335,97 +285,103 @@ export function PatrickShopStripChart({ probe }: { probe: CapstoneProbe }) {
             x={20}
             y={(padT + plotBottom) / 2}
             textAnchor="middle"
-            fontSize="16"
+            fontSize="12"
             fontWeight="700"
             fill={PLOT_INK}
             transform={`rotate(-90 20 ${(padT + plotBottom) / 2})`}
           >
-            Cars fixed that day (pair sum)
+            {unit} on that day
           </text>
 
-          {pairs.map((pair, ci) => {
+          {pieces.map((piece, ci) => {
             const cx = padL + colW * ci + colW / 2;
-            // Subsample for display if huge, but keep full mean from all points
             const step =
-              pair.points.length > 400
-                ? Math.ceil(pair.points.length / 400)
+              piece.values.length > 400
+                ? Math.ceil(piece.values.length / 400)
                 : 1;
-            const shown = pair.points.filter((_, i) => i % step === 0);
+            const shown = piece.values.filter((_, i) => i % step === 0);
 
             return (
-              <g key={pair.id}>
-                <text
-                  x={cx}
-                  y={padT - 14}
-                  textAnchor="middle"
-                  fontSize="16"
-                  fontWeight="800"
-                  fill={pair.color === PAIR1 ? "#4b5563" : PAIR2}
-                >
-                  {fmt(pair.mean)}
-                </text>
-
+              <g key={piece.id}>
                 {shown.map((v, i) => (
                   <circle
-                    key={`${pair.id}-${i}`}
+                    key={`${piece.id}-${i}`}
                     cx={cx + jitter(i, ci * 17 + 1) * jitterSpan}
                     cy={y(v)}
                     r={3.2}
-                    fill={pair.color}
-                    stroke={pair.color === PAIR1 ? "#9ca3af" : undefined}
-                    strokeWidth={pair.color === PAIR1 ? 0.6 : 0}
+                    fill={piece.color}
                     opacity={0.85}
                   >
                     <title>
-                      {`${pair.label}: ${fmt(v)} ${unit} (sum of one history day from each side)`}
+                      {`${piece.label}: ${fmt(v)} ${unit} (past day ${i * step + 1})`}
                     </title>
                   </circle>
                 ))}
 
-                {pair.points.length > 0 ? (
-                  <line
-                    x1={cx - colW * 0.22}
-                    y1={y(pair.mean)}
-                    x2={cx + colW * 0.22}
-                    y2={y(pair.mean)}
-                    stroke={PLOT_INK}
-                    strokeWidth={3}
-                  >
-                    <title>{`${pair.shortLabel} mean: ${fmt(pair.mean)} = ${fmt(pair.left.mean)} + ${fmt(pair.right.mean)}`}</title>
-                  </line>
+                {piece.values.length > 0 ? (
+                  <g>
+                    <line
+                      x1={cx - colW * 0.22}
+                      y1={y(piece.median)}
+                      x2={cx + colW * 0.22}
+                      y2={y(piece.median)}
+                      stroke={PLOT_INK}
+                      strokeWidth={3}
+                    >
+                      <title>{`${piece.label} median: ${fmt(piece.median)} ${unit}/day`}</title>
+                    </line>
+                    <text
+                      x={cx}
+                      y={y(piece.median) - 8}
+                      textAnchor="middle"
+                      fontSize="13"
+                      fontWeight="800"
+                      fill={PLOT_INK}
+                      stroke="#ffffff"
+                      strokeWidth={4}
+                      paintOrder="stroke fill"
+                    >
+                      {fmt(piece.median)}/day = median
+                    </text>
+                  </g>
                 ) : null}
 
                 <text
                   x={cx}
-                  y={plotBottom + 24}
+                  y={plotBottom + 20}
                   textAnchor="middle"
-                  fontSize="13"
+                  fontSize="12"
                   fontWeight="700"
                   fill={PLOT_INK}
                 >
-                  {pair.shortLabel}
+                  {piece.id.startsWith("shop-1") ? "Shop 1" : "Shop 2"}
                 </text>
                 <text
                   x={cx}
-                  y={plotBottom + 42}
+                  y={plotBottom + 36}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="700"
+                  fill={PLOT_INK}
+                >
+                  {piece.id.endsWith("-with")
+                    ? "with Patrick"
+                    : "without Patrick"}
+                </text>
+                <text
+                  x={cx}
+                  y={plotBottom + 52}
                   textAnchor="middle"
                   fontSize="11"
                   fill={PLOT_MUTED}
                 >
-                  {pair.left.values.length}×{pair.right.values.length} sums
+                  {piece.values.length} past days
                 </text>
               </g>
             );
           })}
         </svg>
       </ChartWithLegend>
-
-      <p className="mt-2 text-center text-base text-[#64748b]">
-        Legend is on the right of the graph body. Left column = Shop 1 with +
-        Shop 2 without; right column = Shop 2 with + Shop 1 without. Means in
-        the table above are the same numbers used to build each column.
-      </p>
-      <ChartConclusion result={chartResult} embedded />
     </div>
   );
 }

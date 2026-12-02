@@ -3,7 +3,6 @@ import { CAPSTONE } from "@/lib/capstone-colors";
 import {
   ChartConclusion,
   ChartResultBanner,
-  ChartTitle,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
 import { CapstonePlotPanel } from "@/components/capstone/CapstonePlotPanel";
@@ -12,21 +11,37 @@ type Pos = { x: number; y: number; w: number; h: number; cx: number; cy: number 
 
 /**
  * Short names shown inside each box (SVG text does not wrap).
- * Edit these plain words — not ids, formulas, or numbers from the draw field.
  * Full plain sentences are listed under the drawing with matching numbers.
+ * Average / past-day counts come from each node's draw.mean and basedOn.
  */
 const SHORT_NAME: Record<string, string> = {
-  "avg-shop-1-with": "Shop 1's average, with Patrick",
-  "avg-shop-2-without": "Shop 2's average, without him",
-  "avg-shop-1-without": "Shop 1's average, without him",
-  "avg-shop-2-with": "Shop 2's average, with Patrick",
-  "cars-shop-1-with": "Shop 1's day, with Patrick",
-  "cars-shop-2-without": "Shop 2's day, without him",
-  "cars-shop-1-without": "Shop 1's day, without him",
-  "cars-shop-2-with": "Shop 2's day, with Patrick",
+  "avg-shop-1-with": "Shop 1 average, with Patrick",
+  "avg-shop-2-without": "Shop 2 average, without Patrick",
+  "avg-shop-1-without": "Shop 1 average, without Patrick",
+  "avg-shop-2-with": "Shop 2 average, with Patrick",
+  "cars-shop-1-with": "Shop 1 day, with Patrick",
+  "cars-shop-2-without": "Shop 2 day, without Patrick",
+  "cars-shop-1-without": "Shop 1 day, without Patrick",
+  "cars-shop-2-with": "Shop 2 day, with Patrick",
   "total-shop-1": "Total if he works at Shop 1",
   "total-shop-2": "Total if he works at Shop 2",
 };
+
+function fmtAvg(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+/** Resolve a node's history average cars/day (follows daily → once mean id). */
+function avgCarsPerDay(n: DagNode, byId: Map<string, DagNode>): number | null {
+  if (n.draw && typeof n.draw.mean === "number") return n.draw.mean;
+  if (n.draw && typeof n.draw.mean === "string") {
+    const parent = byId.get(n.draw.mean);
+    if (parent?.draw && typeof parent.draw.mean === "number") {
+      return parent.draw.mean;
+    }
+  }
+  return null;
+}
 
 /**
  * Patrick layout (no crossing arrows):
@@ -70,22 +85,63 @@ function shortName(n: DagNode): string {
 }
 
 /**
- * Box label: "1. Shop 1's average, with Patrick" (SVG text does not wrap).
- * Number matches the list under; short name is editable in SHORT_NAME.
- * No ids, formulas, or draw-field numbers — basedOn stays in the plain list.
+ * Box label + stats: name lines, then average / past-day / rough quarter.
  */
-function boxLines(n: DagNode, num: number): string[] {
+function boxLines(
+  n: DagNode,
+  num: number,
+  byId: Map<string, DagNode>,
+  edges: [string, string][],
+  periodDays: number
+): { nameLines: string[]; statLines: string[] } {
   const name = shortName(n);
-  if (name.length <= 20) {
-    return [`${num}. ${name}`];
+  const nameLines: string[] = [];
+  if (name.length <= 22) {
+    nameLines.push(`${num}. ${name}`);
+  } else {
+    const parts = name.split(", ");
+    if (parts.length === 2) {
+      nameLines.push(`${num}. ${parts[0]},`, parts[1]);
+    } else {
+      const words = name.split(" ");
+      const mid = Math.ceil(words.length / 2);
+      nameLines.push(
+        `${num}. ${words.slice(0, mid).join(" ")}`,
+        words.slice(mid).join(" ")
+      );
+    }
   }
-  const parts = name.split(", ");
-  if (parts.length === 2) {
-    return [`${num}. ${parts[0]},`, parts[1]];
+
+  const statLines: string[] = [];
+  if (n.repeat === "once") {
+    const avg = avgCarsPerDay(n, byId);
+    if (avg != null) statLines.push(`${fmtAvg(avg)} cars/day avg`);
+    if (typeof n.basedOn === "number") {
+      statLines.push(`${n.basedOn} past days`);
+    }
+  } else if (n.repeat === "daily" || n.repeat === "weekly") {
+    const avg = avgCarsPerDay(n, byId);
+    if (avg != null) statLines.push(`around ${fmtAvg(avg)} cars/day`);
+  } else if (n.repeat === "result") {
+    const feeders = edges
+      .filter(([, to]) => to === n.id)
+      .map(([from]) => byId.get(from))
+      .filter((x): x is DagNode => Boolean(x));
+    const means = feeders.map((f) => avgCarsPerDay(f, byId));
+    if (means.length > 0 && means.every((m) => m != null)) {
+      const daySum = (means as number[]).reduce((s, m) => s + m, 0);
+      const quarter = Math.round(daySum * periodDays);
+      const dayLabel =
+        Math.abs(daySum - Math.round(daySum)) < 0.05
+          ? String(Math.round(daySum))
+          : fmtAvg(daySum);
+      // Match: 64.7 × 60 Qtr days = 3,882
+      statLines.push(`${dayLabel} × ${periodDays} Qtr days`);
+      statLines.push(`= ${quarter.toLocaleString("en-US")}`);
+    }
   }
-  const words = name.split(" ");
-  const mid = Math.ceil(words.length / 2);
-  return [`${num}. ${words.slice(0, mid).join(" ")}`, words.slice(mid).join(" ")];
+
+  return { nameLines, statLines };
 }
 
 /** All ancestor ids of a result (including the result itself). */
@@ -179,21 +235,29 @@ function orderRows(probe: CapstoneProbe): DagNode[][] {
 export function RecipeDag({
   probe,
   answer,
+  idSuffix = "",
 }: {
   probe: CapstoneProbe;
   answer: CapstoneAnswer;
+  /** Use when the DAG is rendered twice on one page so DOM ids stay unique. */
+  idSuffix?: string;
 }) {
+  const containerId = `recipe-dag-result${idSuffix}`;
+  const arrowId = `recipe-arrow${idSuffix}`;
   const nodes = probe.dag.nodes;
   const edges = probe.dag.edges;
   const rows = orderRows(probe);
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const periodDays = Number(probe.scenario.params.periodLength) || 60;
+  const unit = String(probe.scenario.params.unit ?? "cars");
 
-  const boxW = 176;
-  const boxH = 78;
-  const gapX = 16;
-  const gapY = 62;
-  const padX = 36;
-  const padTop = 28;
-  const padBottom = 36;
+  const boxW = 188;
+  const boxH = 84;
+  const gapX = 10;
+  const gapY = 24;
+  const padX = 20;
+  const padTop = 16;
+  const padBottom = 20;
   const slotCount = Math.max(rows[0].length, rows[1].length, 1);
   const slotW = boxW + gapX;
   const rowSpan = slotCount * boxW + (slotCount - 1) * gapX;
@@ -308,8 +372,36 @@ export function RecipeDag({
   const legend = [...numberOf.entries()]
     .sort((a, b) => a[1] - b[1])
     .map(([id, num]) => {
-      const n = nodes.find((x) => x.id === id)!;
-      return { num, id, plain: n.plain, basedOn: n.basedOn, n };
+      const n = byId.get(id)!;
+      const avg = avgCarsPerDay(n, byId);
+      let stats = "";
+      if (n.repeat === "once" && avg != null) {
+        stats = `${fmtAvg(avg)} ${unit}/day avg`;
+        if (typeof n.basedOn === "number") {
+          stats += ` · ${n.basedOn} past days`;
+        }
+      } else if (
+        (n.repeat === "daily" || n.repeat === "weekly") &&
+        avg != null
+      ) {
+        stats = `around ${fmtAvg(avg)} ${unit}/day`;
+      } else if (n.repeat === "result") {
+        const feeders = edges
+          .filter(([, to]) => to === n.id)
+          .map(([from]) => byId.get(from))
+          .filter((x): x is DagNode => Boolean(x));
+        const means = feeders.map((f) => avgCarsPerDay(f, byId));
+        if (means.length > 0 && means.every((m) => m != null)) {
+          const daySum = (means as number[]).reduce((s, m) => s + m, 0);
+          const quarter = Math.round(daySum * periodDays);
+          const dayLabel =
+            Math.abs(daySum - Math.round(daySum)) < 0.05
+              ? String(Math.round(daySum))
+              : fmtAvg(daySum);
+          stats = `${dayLabel} × ${periodDays} Qtr days = ${quarter.toLocaleString("en-US")} ${unit}`;
+        }
+      }
+      return { num, id, plain: n.plain, basedOn: n.basedOn, n, stats };
     });
 
   const thinOnPath = legend.filter(
@@ -348,14 +440,11 @@ export function RecipeDag({
 
   return (
     <div
-      id="recipe-dag-result"
-      data-capstone="dag"
+      id={containerId}
+      data-capstone={idSuffix ? undefined : "dag"}
       data-nodes={nodes.length}
-      className="capstone-dag mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
+      className="capstone-dag mt-0 scroll-mt-8 overflow-x-auto rounded-lg border-[5px] border-[#0a0a0a] capstone-chart px-4 pb-4 pt-0 shadow-md"
     >
-      <ChartTitle>
-        Recipe DAG — averages feed daily cars, which feed quarter totals
-      </ChartTitle>
       <ChartWithLegend
         items={[
           {
@@ -385,14 +474,14 @@ export function RecipeDag({
         ]}
       >
         <svg
-          viewBox={`0 0 ${w} ${h}`}
+          viewBox={`0 10 ${w} ${h - 10}`}
           width="100%"
           role="img"
           aria-label="Recipe DAG: once averages on top, daily cars in the middle, quarter totals at the bottom. Arrows point down. Recommended path highlighted."
         >
           <defs>
             <marker
-              id="recipe-arrow"
+              id={arrowId}
               viewBox="0 0 10 10"
               refX="10"
               refY="5"
@@ -435,7 +524,7 @@ export function RecipeDag({
                   fill="none"
                   stroke="#1f2937"
                   strokeWidth={2.25}
-                  markerEnd="url(#recipe-arrow)"
+                  markerEnd={`url(#${arrowId})`}
                 />
               </g>
             );
@@ -445,7 +534,17 @@ export function RecipeDag({
             const p = pos.get(n.id);
             if (!p) return null;
             const num = numberOf.get(n.id) ?? 0;
-            const lines = boxLines(n, num);
+            const { nameLines, statLines } = boxLines(
+              n,
+              num,
+              byId,
+              edges,
+              periodDays
+            );
+            const lines = [
+              ...nameLines.map((t) => ({ t, isStat: false })),
+              ...statLines.map((t) => ({ t, isStat: true })),
+            ];
             const onPath = recommendedPath.has(n.id);
             return (
               <g key={n.id}>
@@ -454,7 +553,7 @@ export function RecipeDag({
                     onPath ? " — on the recommended path" : ""
                   }`}
                 </title>
-                {/* Green outline around recommended-path boxes. */}
+                {/* Green highlight around recommended-path boxes. */}
                 {onPath ? (
                   <rect
                     x={p.x - 5}
@@ -464,7 +563,7 @@ export function RecipeDag({
                     rx={11}
                     fill="none"
                     stroke={CAPSTONE.recommended}
-                    strokeWidth={7}
+                    strokeWidth={10}
                   />
                 ) : null}
                 <rect
@@ -473,7 +572,7 @@ export function RecipeDag({
                   width={p.w}
                   height={p.h}
                   rx={8}
-                  fill={fillFor(n)}
+                  fill={onPath ? "#dcfce7" : fillFor(n)}
                   stroke={strokeFor(n)}
                   strokeWidth={2}
                 />
@@ -481,17 +580,17 @@ export function RecipeDag({
                   <text
                     key={li}
                     x={p.cx}
-                    y={p.cy + (li - (lines.length - 1) / 2) * 19}
+                    y={p.cy + (li - (lines.length - 1) / 2) * 17}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    fontSize="17"
-                    fontWeight="800"
-                    fill="#000000"
+                    fontSize={line.isStat ? "14" : "15"}
+                    fontWeight={line.isStat ? "700" : "800"}
+                    fill={line.isStat ? "#0f766e" : "#000000"}
                     stroke="#ffffff"
                     strokeWidth={3}
                     paintOrder="stroke fill"
                   >
-                    {line}
+                    {line.t}
                   </text>
                 ))}
               </g>
@@ -503,8 +602,6 @@ export function RecipeDag({
       <ol className="mt-4 list-none space-y-2 text-base text-[#0f172a]">
         {legend.map((item) => {
           const onPath = recommendedPath.has(item.id);
-          const thin =
-            typeof item.basedOn === "number" && item.basedOn < THIN_DAYS;
           return (
             <li
               key={item.num}
@@ -513,11 +610,6 @@ export function RecipeDag({
               }
             >
               <span className="font-semibold">{item.num}.</span> {item.plain}
-              {thin ? (
-                <span className="ml-1 font-semibold text-[#b45309]">
-                  (thin evidence — only {item.basedOn} past days)
-                </span>
-              ) : null}
             </li>
           );
         })}
@@ -526,11 +618,8 @@ export function RecipeDag({
       {resultNum != null ? (
         <p className="mt-3 max-w-prose text-base text-[#0f172a]">
           Trace the recommendation: start at box{" "}
-          <strong>
-            {resultNum} ({choiceLabel} total)
-          </strong>
-          , follow the green outline all the way up through boxes{" "}
-          {pathNums.join(", ")} (days → averages).
+          <strong>{resultNum}</strong>, follow the green outline all the way
+          up through boxes {pathNums.join(", ")}.
           {thinOnPath.length > 0 ? (
             <>
               {" "}

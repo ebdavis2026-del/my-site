@@ -1,0 +1,43 @@
+# Standby — current Recommendation copy (saved before rewrite)
+# Source: src/app/capstone/page.tsx
+# Restore: paste these blocks back if the new draft should be rolled back.
+#
+# KEEP: Jump-to nav under "The Recommendation" (do not remove):
+#   Jump to: cars fixed by shop (Patrick there vs away) · recipe DAG result · one-page report
+#   hrefs: #daily-scatter · #recipe-dag-result · #one-page-report
+
+## recommendation string
+`${reader} should choose ${choice.label}. That path keeps the chance of ` +
+`falling short at about ${shortIn100} in 100 runs, inside the allowed limit, ` +
+`with a typical result near ${typical.toLocaleString("en-US")} ${unit}.`;
+
+## otherComparison string
+`${other.label} is the other path. Its typical result is about ` +
+`${otherTypical.toLocaleString("en-US")} ${unit}, with a likely band from ` +
+`${otherLow.toLocaleString("en-US")} to ${otherHigh.toLocaleString("en-US")}. ` +
+`It falls short about ${otherShortIn100} times in 100 — above the allowed ` +
+`limit of ${Math.round(probe.limit.maxChance * 100)} in 100 — so it is not ` +
+`the safe pick even when its typical looks competitive.`;
+
+## Top "The Recommendation" section (data-capstone="recommendation")
+{recommendation} The quarter total for {choice.label} adds{" "}
+{withHim.shop}'s days with him and {withoutHim.shop}'s days
+without him — both shops count every day. In an indented list that
+total would sit under {withHim.shop} only and {withoutHim.shop} would
+look like it does not matter; the recipe DAG shows both arrows.
+
+{otherComparison}
+
+## One-page report — Recommendation draft (YourWordsSlot)
+<strong>
+  {reader} should work at {choice.label}.
+</strong>{" "}
+{recommendation} That choice respects the exclusive daily rule: when
+the owner appears at {choice.label}, the other shop still repairs cars
+without the owner present, and both shops' cars add toward the
+quarter quota. Patrick's quarter total under this option adds{" "}
+{withHim.shop}'s days with him and {withoutHim.shop}'s days
+without him. An indented list would put that total under{" "}
+{withHim.shop} only, so {withoutHim.shop} would look like it does not
+matter; the recipe DAG draws one box per node and one arrow per edge,
+so both arrows into the total stay visible.

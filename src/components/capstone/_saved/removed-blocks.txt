@@ -1,0 +1,205 @@
+Removed blocks backup — Capstone page (Dec 2, 2026)
+=================================================
+These were removed from src/app/capstone/page.tsx and
+src/components/capstone/PatrickShopStripChart.tsx at the user's request.
+To restore one, paste its JSX back into the location noted below.
+
+1) Masthead header box + Lane 5 line + old title
+   (was above "The Recommendation" in src/app/capstone/page.tsx, after <main>):
+   ---
+      <div className="w-full border-2 border-[#1f2937] bg-white p-2">
+        <header className="w-full border-4 border-[#1f2937] bg-[#e5e7eb] px-0 pt-5 text-center">
+          <p className="px-6 text-xs font-semibold uppercase tracking-[0.32em] text-[#4b5563]">
+            Decision Services Portfolio
+          </p>
+          <div className="mt-3 w-full border-y-2 border-[#1f2937] bg-white px-6 py-3">
+            <h1 className="text-4xl font-black tracking-[0.06em] text-[#111827]">
+              CAPSTONE REPORT
+            </h1>
+          </div>
+          <p className="mt-3 px-6 pb-5 text-sm font-medium uppercase tracking-[0.24em] text-[#4b5563]">
+            {reportDate}
+          </p>
+          <div className="w-full" aria-hidden>
+            <div className="h-0.5 w-full bg-[var(--capstone-recommended-soft)]" />
+            <div className="h-2 w-full bg-[var(--capstone-recommended)]" />
+            <div className="h-0.5 w-full bg-[var(--capstone-recommended-soft)]" />
+          </div>
+        </header>
+      </div>
+      <p className="mt-3 text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+        Lane 5 · live decision report
+      </p>
+      <h2 className="mt-6 text-center text-2xl font-extrabold tracking-[0.02em] !text-[#7f1d1d] sm:text-3xl">
+        Patrick Shop 1 &amp; Shop 2
+        <span className="!text-[#7f1d1d]"> Repair Shop Analysis</span>
+      </h2>
+   ---
+   Current top title: "Capstone Report - Analysis of Patrick's Two Repair Shops"
+   (with border-b-2 underline, left-aligned).
+
+2) Results Summary table box
+   (was first box in the <section> right after the recommendation div):
+   ---
+        <div className="capstone-chart mt-4 max-w-2xl rounded-md px-4 py-2">
+          <p className="mb-1 text-center text-xl font-extrabold uppercase tracking-wide !text-[var(--capstone-chart-ink)]">
+            Results Summary
+          </p>
+          <table className="w-full border-collapse text-sm !text-[var(--capstone-chart-ink)] [&_td]:border [&_td]:border-[#94a3b8] [&_th]:border [&_th]:border-[#94a3b8]">
+            <colgroup>
+              <col className="w-[34%]" />
+              <col className="w-[20%]" />
+              <col className="w-[20%]" />
+              <col className="w-[26%]" />
+            </colgroup>
+            <thead>
+              <tr className="h-12 border-b border-white/25">
+                <th scope="col" className="px-2 py-1 font-normal !text-[var(--capstone-chart-muted)]" />
+                <th scope="col" className="px-2 py-1 text-center align-middle font-semibold">
+                  <span className="capstone-recommended inline-flex items-center justify-center gap-1 rounded-md px-1.5 py-0.5 whitespace-nowrap">
+                    <RecommendedIcon size="sm" />
+                    <span className="capstone-recommended__value text-xs">{choice.label}</span>
+                  </span>
+                </th>
+                <th scope="col" className="px-2 py-1 text-center align-middle font-semibold !text-[var(--capstone-chart-ink)] whitespace-nowrap">
+                  {other.label}
+                </th>
+                <th scope="col" className="px-2 py-1 text-center align-middle font-semibold !text-[var(--capstone-chart-ink)] whitespace-nowrap">
+                  Outlook
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="h-12 border-b border-white/25">
+                <th scope="row" className="px-3 py-1 text-left align-middle font-normal !text-[var(--capstone-chart-muted)]">
+                  Option ID
+                </th>
+                <td className="capstone-recommended__value px-3 py-1 text-center align-middle font-semibold tabular-nums">
+                  <span data-capstone="action">{choice.label}</span>
+                </td>
+                <td className="px-3 py-1 text-center align-middle font-semibold tabular-nums">
+                  {other.label}
+                </td>
+                <td className="px-3 py-1 text-center align-middle font-semibold tabular-nums !text-[var(--capstone-chart-muted)]">
+                  N/A
+                </td>
+              </tr>
+              <tr className="h-12 border-b border-white/25">
+                <th scope="row" className="px-3 py-1 text-left align-middle font-normal !text-[var(--capstone-chart-muted)]">
+                  Typical ({unit})
+                </th>
+                <td className="capstone-recommended__value px-3 py-1 text-center align-middle font-semibold tabular-nums">
+                  <span data-capstone="typical-result">
+                    {(shop1Quarter ?? Math.round(chosen.typical)).toLocaleString("en-US")}
+                  </span>
+                </td>
+                <td className="px-3 py-1 text-center align-middle font-semibold tabular-nums">
+                  {(shop2Quarter ?? Math.round(otherOut.typical)).toLocaleString("en-US")}
+                </td>
+                <td className="px-3 py-1 text-center align-middle font-semibold tabular-nums">
+                  {probe.limit.atLeast.toLocaleString("en-US")}{" "}
+                  <span className="font-normal !text-[var(--capstone-chart-muted)]">
+                    Quota per Quarter
+                  </span>
+                </td>
+              </tr>
+              <tr className="h-12">
+                <th scope="row" className="px-3 py-1 text-left align-middle font-normal !text-[var(--capstone-chart-muted)]">
+                  Chance of falling short
+                </th>
+                <td className="capstone-recommended__value px-3 py-1 text-center align-middle font-semibold tabular-nums">
+                  <span data-capstone="chance-short">
+                    {Math.round(chosen.chanceShort * 100)} in 100
+                  </span>
+                </td>
+                <td className="px-3 py-1 text-center align-middle font-semibold tabular-nums">
+                  {Math.round(otherOut.chanceShort * 100)} in 100
+                </td>
+                <td className="px-3 py-1 text-center align-middle font-semibold tabular-nums">
+                  limit of {Math.round(probe.limit.maxChance * 100)} in 100
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="mt-2 rounded border-2 border-[#9ca3af] bg-[#e5e7eb] px-3 py-1.5 text-sm leading-relaxed !text-[#1f2937]">
+            Quota per Quarter: {probe.limit.atLeast.toLocaleString("en-US")}{" "}
+            {unit}. That&apos;s the minimum both shops together need to hit in
+            the {periodDays}-day quarter to meet {reader}&apos;s goal.
+          </p>
+        </div>
+   ---
+   NOTE: The "Recommended" chip <span className="capstone-recommended__chip">Recommended</span>
+   was removed from the header badge; re-add it after the choice.label span if wanted.
+
+3) Shop Choices box (beige)
+   (was first child of <div className="mt-4 flex flex-col gap-4">):
+   ---
+        <div className="flex-1 rounded border-4 border-black bg-[#f5e6c8] px-5 py-4 text-xl font-extrabold leading-relaxed !text-[#1f2937]">
+          <p className="mb-2 text-center text-xl font-extrabold uppercase tracking-wide !text-[#1f2937]">
+            Shop Choices
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li className="font-bold !text-[#16a34a]">
+              <strong>Scenario 1 - Shop 1 Choice:</strong>
+              <span className="block">
+                Patrick is at Shop 1 and away from Shop 2.
+              </span>
+            </li>
+            <li className="font-bold !text-[#2563eb]">
+              <strong>Scenario 2 - Shop 2 Choice:</strong>
+              <span className="block">
+                Patrick is at Shop 2 and away from Shop 1.
+              </span>
+            </li>
+          </ul>
+        </div>
+   ---
+
+4) Shop 1 -- Breakdown box
+   (was inside the same flex-col div, after Shop Choices):
+   ---
+        {dayPair != null && naiveQuarter != null && (
+          <div className="capstone-chart flex-1 rounded-md px-4 py-3">
+            <p className="text-center text-xl font-extrabold uppercase tracking-wide !text-[var(--capstone-chart-ink)]">
+              {choice.label} -- Breakdown
+            </p>
+            <div className="mt-2 space-y-1 text-sm leading-relaxed !text-[var(--capstone-chart-ink)]">
+              <p>Scenario 1: Shop 1 with Patrick = 37 cars fixed/day.</p>
+              <p>Shop 2 without Patrick = 27.7 cars fixed/day.</p>
+              <p>Total = 64.7 cars fixed/day × 60 = 3,882 cars fixed.</p>
+            </div>
+          </div>
+        )}
+   ---
+
+5) Chart intro boxes (in src/components/capstone/PatrickShopStripChart.tsx,
+   right after the "Cars Fixed By Day For Each Shop" <h3>):
+   ---
+      <p className="mb-3 rounded border-2 border-[#9ca3af] bg-[#e5e7eb] px-4 py-3 text-base leading-relaxed text-[#1f2937]">
+        <strong>Intro:</strong> A chart is listed to show the cars fixed per
+        day in the past by scenario 1 (Shop 1 with Patrick, Shop 2 with Patrick
+        away) and Scenario 2 (Shop 2 with Patrick, Shop 1 with Patrick away).
+        The chart is displaying the cars fixed per day over the quarter as four
+        lines so that Shop 1 and Shop 2 can be analyzed both with Patrick there
+        and with Patrick away.
+      </p>
+      <p className="mb-3 rounded border-2 border-[#9ca3af] bg-[#e5e7eb] px-4 py-3 text-base leading-relaxed text-[#1f2937]">
+        How to read this chart: each colored dot is{" "}
+        <strong>one day cars were fixed in the past</strong>. How high the dot
+        sits is how many <strong>{unit}</strong> that shop did{" "}
+        <strong>on that day</strong> (not a count of days). The black line in
+        each column is that group&apos;s average {unit} by day. Columns show
+        each Shop and the footers under each column show how many days the cars
+        were fixed in the past for that shop and whether Patrick was there or
+        away. Shop 2 fixes the most cars on average when Patrick is there.
+      </p>
+   ---
+
+6) Other removed styling (see git diff if needed):
+   - Grey box around recommendation: outer div was
+     "mt-3 max-w-prose rounded border-2 border-[#9ca3af] bg-[#e5e7eb] px-4 py-3"
+     (now plain "mt-3 max-w-prose").
+   - Forced 11px report font (globals.css) and .ppt-stack/.ppt-slide CSS
+     (removed earlier; graphs now 400px tall full width).
+   - Recommendation essay paragraphs (10-paragraph version) were trimmed to
+     the current 2-paragraph version; full text is in git history.

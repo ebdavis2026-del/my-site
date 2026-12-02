@@ -6,6 +6,7 @@ import {
   type Row,
 } from "@/lib/capstone-helpers";
 import { CAPSTONE, STAFFING_COLORS } from "@/lib/capstone-colors";
+import type { ReactNode } from "react";
 import {
   ChartConclusion,
   ChartTitle,
@@ -27,23 +28,6 @@ type PlotSeries = {
   color: string;
   values: number[];
 };
-
-const COLORS: Record<PairId, string> = {
-  "shop-1-choice": CAPSTONE.shop1,
-  "shop-2-choice": CAPSTONE.shop2,
-};
-
-const LABELS: Record<PairId, string> = {
-  "shop-1-choice": "Shop 1 there + Shop 2 not there",
-  "shop-2-choice": "Shop 2 there + Shop 1 not there",
-};
-
-const PAST_PARTS: Record<PairId, [string, string]> = {
-  "shop-1-choice": ["shop-1-with", "shop-2-without"],
-  "shop-2-choice": ["shop-2-with", "shop-1-without"],
-};
-
-const REF_COLOR = CAPSTONE.average;
 
 /** Plain color name for legend “green = …” labels. */
 function colorWord(hex: string): string {
@@ -96,11 +80,9 @@ function historyByStaffingGroup(probe: CapstoneProbe): Map<string, number[]> {
   return map;
 }
 
-/** Past daily average for a pairing = avg(part A) + avg(part B). */
-function pastAvgDaily(probe: CapstoneProbe, pair: PairId): number {
-  const byGroup = historyByStaffingGroup(probe);
-  const [a, b] = PAST_PARTS[pair];
-  return average(byGroup.get(a) ?? []) + average(byGroup.get(b) ?? []);
+/** Past daily average for one staffing group. */
+function pastAvgGroup(probe: CapstoneProbe, groupId: string): number {
+  return average(historyByStaffingGroup(probe).get(groupId) ?? []);
 }
 
 function simulateExclusivePairs(probe: CapstoneProbe): {
@@ -152,19 +134,18 @@ function PairLineChart({
   title,
   days,
   series,
-  refValue,
-  refLabel,
+  refs,
   unit,
   recommendedId,
   result,
   compare,
   kind = "line",
 }: {
-  title: string;
+  title: ReactNode;
   days: number;
   series: PlotSeries[];
-  refValue: number;
-  refLabel: string;
+  /** Past-average dashed lines — color matches the related series. */
+  refs: { value: number; label: string; color: string }[];
   unit: string;
   recommendedId?: string;
   /** Claim from this chart's own lines / reference. */
@@ -175,16 +156,23 @@ function PairLineChart({
   kind?: "line" | "scatter";
 }) {
   const isScatter = kind === "scatter";
-  const allVals = [...series.flatMap((s) => s.values), refValue];
-  const minY = Math.min(...allVals) * 0.95;
-  const maxY = Math.max(...allVals) * 1.05;
+  const allVals = [
+    ...series.flatMap((s) => s.values),
+    ...refs.map((r) => r.value),
+  ];
+  const rawMin = Math.min(...allVals);
+  const rawMax = Math.max(...allVals);
+  const span = rawMax - rawMin || 1;
+  // Extra vertical room so close average lines / labels stay readable.
+  const minY = rawMin - span * 0.12;
+  const maxY = rawMax + span * 0.12;
 
   const padL = 56;
-  const padR = 28;
-  const padT = 56;
-  const padB = 64;
-  const w = 720;
-  const h = 380;
+  const padR = 158;
+  const padT = 34;
+  const padB = 34;
+  const w = 780;
+  const h = 440;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
   const plotBottom = h - padB;
@@ -194,10 +182,14 @@ function PairLineChart({
   const y = (v: number) =>
     padT + plotH - ((v - minY) / (maxY - minY || 1)) * plotH;
 
-  const yTicks = 13;
-  const dayLabelEvery = days <= 15 ? 1 : 5;
+  const yTicks = 5;
+  // Sparse vertical grids so they don’t look like extra past-average lines.
+  const dayLabelEvery = days <= 15 ? 5 : 10;
   const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
-  const refY = y(refValue);
+  const titleText =
+    typeof title === "string"
+      ? title
+      : "Exclusive Scenario chart";
   return (
     <div className="mt-4 rounded-lg capstone-chart p-4 shadow-md">
       <ChartTitle>{title}</ChartTitle>
@@ -208,20 +200,22 @@ function PairLineChart({
             color: s.color,
             mark: (isScatter ? "dot" : "solid") as "dot" | "solid",
           })),
-          {
-            label: `Amber dashed = ${refLabel} (${fmt(refValue)})`,
-            color: REF_COLOR,
+          ...refs.map((r) => ({
+            label: `${colorWord(r.color)} dashed = average\n${r.label} = ${fmt(r.value)}`,
+            color: r.color,
             mark: "dashed" as const,
-          },
+          })),
         ]}
       >
       <svg
         viewBox={`0 0 ${w} ${h}`}
         width="100%"
+        height="auto"
+        preserveAspectRatio="xMidYMin meet"
+        style={{ display: "block", height: "auto", maxWidth: "100%" }}
         role="img"
-        aria-label={title}
+        aria-label={titleText}
       >
-        <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
         <CapstonePlotPanel w={w} h={h} />
 
         {Array.from({ length: yTicks }, (_, i) => {
@@ -273,29 +267,7 @@ function PairLineChart({
           fill={PLOT_INK}
           transform={`rotate(-90 20 ${(padT + plotBottom) / 2})`}
         >
-          Cars fixed per day
-        </text>
-
-        <line
-          x1={padL}
-          y1={refY}
-          x2={w - padR}
-          y2={refY}
-          stroke={REF_COLOR}
-          strokeWidth={2.4}
-          strokeDasharray="8 5"
-        >
-          <title>{`${refLabel}: ${fmt(refValue)} ${unit}`}</title>
-        </line>
-        <text
-          x={w - padR}
-          y={refY - 6}
-          textAnchor="end"
-          fontSize="14"
-          fontWeight="700"
-          fill={REF_COLOR}
-        >
-          {refLabel} {fmt(refValue)}
+          Cars fixed by day
         </text>
 
         {series.map((s) => {
@@ -336,6 +308,51 @@ function PairLineChart({
           );
         })}
 
+        {/* Averages on top; labels nudged up/down so both stay readable. */}
+        {refs.map((r, ri) => {
+          const refY = y(r.value);
+          const avgLabel = `${r.label} = ${fmt(r.value)}`;
+          const labelX = w - padR + 8;
+          // First average label above its line; second below.
+          const labelY = ri % 2 === 0 ? refY - 14 : refY + 20;
+          return (
+            <g key={`ref-${ri}-${r.label}`}>
+              <line
+                x1={padL}
+                y1={refY}
+                x2={w - padR}
+                y2={refY}
+                stroke={r.color}
+                strokeWidth={3.2}
+                strokeDasharray="10 5"
+              >
+                <title>{`${avgLabel} ${unit}`}</title>
+              </line>
+              <circle
+                cx={w - padR}
+                cy={refY}
+                r={5}
+                fill={r.color}
+                stroke="#ffffff"
+                strokeWidth={2}
+              />
+              <text
+                x={labelX}
+                y={labelY}
+                textAnchor="start"
+                fontSize="14"
+                fontWeight="800"
+                fill="#000000"
+                stroke="#ffffff"
+                strokeWidth={5}
+                paintOrder="stroke fill"
+              >
+                {avgLabel}
+              </text>
+            </g>
+          );
+        })}
+
         {Array.from({ length: days }, (_, i) => {
           const dayNum = i + 1;
           const xx = x(i);
@@ -345,15 +362,17 @@ function PairLineChart({
             dayNum % dayLabelEvery === 0;
           return (
             <g key={`xd-${dayNum}`}>
-              <line
-                x1={xx}
-                y1={padT}
-                x2={xx}
-                y2={plotBottom}
-                stroke={PLOT_GRID}
-                strokeWidth={major ? 1 : 0.5}
-                opacity={major ? 0.55 : 0.22}
-              />
+              {major ? (
+                <line
+                  x1={xx}
+                  y1={padT}
+                  x2={xx}
+                  y2={plotBottom}
+                  stroke={PLOT_GRID}
+                  strokeWidth={1}
+                  opacity={0.35}
+                />
+              ) : null}
               <line
                 x1={xx}
                 y1={plotBottom}
@@ -384,7 +403,7 @@ function PairLineChart({
           fontWeight="700"
           fill={PLOT_INK}
         >
-          Day
+          Quarter by day
         </text>
       </svg>
       </ChartWithLegend>
@@ -401,198 +420,120 @@ function PairLineChart({
 
 type RefMode = "past" | "average";
 
-function lineVsRef(
-  label: string,
-  values: number[],
-  refValue: number,
-  refName: string,
-  unit: string
-): string {
-  const m = average(values);
-  const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
-  const delta = m - refValue;
-  const pct = refValue ? Math.round((Math.abs(delta) / refValue) * 100) : 0;
-  return (
-    `${label} averages about ${fmt(m)} ${unit}/day vs ${refName} ` +
-    `${fmt(refValue)} ${unit}/day` +
-    (refValue ? ` — about ${pct}% ${delta >= 0 ? "above" : "below"}` : "")
-  );
-}
-
 function ExclusiveTrio({
   mode,
   unit,
   pairs,
   recommendedId,
-  ref1,
-  ref2,
-  answer,
   probe,
 }: {
   mode: RefMode;
   unit: string;
   pairs: ReturnType<typeof simulateExclusivePairs>;
   recommendedId: PairId;
-  ref1: number;
-  ref2: number;
   probe: CapstoneProbe;
-  answer?: CapstoneAnswer;
 }) {
   const isPast = mode === "past";
   // Past comparison = scatter; average comparison = line charts.
   const isScatter = mode === "past";
-  const refName = isPast ? "past cars fixed per day" : "average per day";
-  const heading = isPast ? "vs past cars fixed per day" : "vs average per day";
-  const markWord = isScatter ? "scatter" : "line";
+  const refName = isPast ? "past cars fixed by day" : "average by day";
   const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
-  const mean1 = average(pairs["shop-1-choice"]);
-  const mean2 = average(pairs["shop-2-choice"]);
-  const result1 = lineVsRef(
-    "Shop 1 pairing",
-    pairs["shop-1-choice"],
-    ref1,
-    refName,
-    unit
-  );
-  const result2 = lineVsRef(
-    "Shop 2 pairing",
-    pairs["shop-2-choice"],
-    ref2,
-    refName,
-    unit
-  );
-  // Chart 3 collects both series — result from this plot; compare boxes
-  // carry the graded collective claim when present.
-  const result3 =
-    mean1 === mean2
-      ? `both pairings average about ${fmt(mean1)} ${unit}/day on this plot`
-      : mean1 > mean2
-        ? `Shop 1 pairing leads on this plot (${fmt(mean1)} vs ${fmt(mean2)} ${unit}/day)`
-        : `Shop 2 pairing leads on this plot (${fmt(mean2)} vs ${fmt(mean1)} ${unit}/day)`;
-
+  const past1With = Math.round(pastAvgGroup(probe, "shop-1-with"));
+  const past2Without = Math.round(pastAvgGroup(probe, "shop-2-without"));
+  const past2With = Math.round(pastAvgGroup(probe, "shop-2-with"));
+  const past1Without = Math.round(pastAvgGroup(probe, "shop-1-without"));
+  // Pairing totals = sum of the same rounded parts shown in the legend.
+  const pair1 = past1With + past2Without;
+  const pair2 = past2With + past1Without;
+  const periodLength = Number(probe.scenario.params.periodLength) || 60;
+  const avg1 = pair1;
+  const avg2 = pair2;
+  const quarter1 = avg1 * periodLength;
+  const quarter2 = avg2 * periodLength;
+  const result1 =
+    `Shop 1 w/ Patrick ${fmt(past1With)} + Shop 2 w/o Patrick ${fmt(past2Without)} ` +
+    `= ${fmt(pair1)} ${unit}/day. ` +
+    `${fmt(pair1)} × ${periodLength} = ${fmt(quarter1)} ${unit}`;
+  const result2 =
+    `Shop 2 w/ Patrick ${fmt(past2With)} + Shop 1 w/o Patrick ${fmt(past1Without)} ` +
+    `= ${fmt(pair2)} ${unit}/day. ` +
+    `${fmt(pair2)} × ${periodLength} = ${fmt(quarter2)} ${unit}`;
   return (
     <div className={isPast ? undefined : "mt-12 border-t-2 border-[#0b2545] pt-2"}>
       <h2 className="mt-8 border-b-2 border-[#1f2937] pb-2 text-3xl font-extrabold uppercase tracking-[0.04em] text-[#0b2545]">
         {isPast
-          ? "Exclusive Pairings vs. Past Cars Fixed per Day"
-          : "Exclusive Pairings vs. Average"}
+          ? "Exclusive Scenarios vs. Past Cars Fixed By Day"
+          : "Exclusive Scenarios vs. Average"}
       </h2>
-      <p className="mt-2 max-w-prose text-muted">
-        Three {isScatter ? "scatter" : "line"} charts: (1) Shop 1 there + Shop
-        2 not there, (2) Shop 2 there + Shop 1 not there, (3) both combined.
-        Amber dashed = {refName}.
-      </p>
 
-      <h3 className="mt-8 text-xl font-bold">
-        Chart 1: Shop 1 there + Shop 2 not there {heading}
-      </h3>
-      <p className="mt-2 max-w-prose text-muted">
-        Two series on one plot: Shop 1 with him (green) and Shop 2 without him
-        (light blue). Amber dashed = {refName} for the pairing total.
-      </p>
       <PairLineChart
-        title={`Scenario 1 — Shop 1 there + Shop 2 not there (${heading})`}
+        title={
+          <span className="block whitespace-normal">
+            Cars Fixed in the Past on Average By Day
+          </span>
+        }
         days={pairs.days}
         series={[
           {
             id: "shop-1-with",
-            label: "Shop 1 with him",
+            label: "Shop 1 with Patrick",
             color: STAFFING_COLORS["shop-1-with"],
             values: pairs["shop-1-with"],
           },
           {
             id: "shop-2-without",
-            label: "Shop 2 without him",
+            label: "Shop 2 without Patrick",
             color: STAFFING_COLORS["shop-2-without"],
             values: pairs["shop-2-without"],
           },
-        ]}
-        refValue={ref1}
-        refLabel={refName}
-        unit={unit}
-        recommendedId={recommendedId}
-        result={result1}
-        kind={isScatter ? "scatter" : "line"}
-      />
-
-      <h3 className="mt-8 text-xl font-bold">
-        Chart 2: Shop 2 there + Shop 1 not there {heading}
-      </h3>
-      <p className="mt-2 max-w-prose text-muted">
-        Two series on one plot: Shop 2 with him (blue) and Shop 1 without him
-        (light green). Amber dashed = {refName} for the pairing total.
-      </p>
-      <PairLineChart
-        title={`Scenario 2 — Shop 2 there + Shop 1 not there (${heading})`}
-        days={pairs.days}
-        series={[
           {
             id: "shop-2-with",
-            label: "Shop 2 with him",
+            label: "Shop 2 with Patrick",
             color: STAFFING_COLORS["shop-2-with"],
             values: pairs["shop-2-with"],
           },
           {
             id: "shop-1-without",
-            label: "Shop 1 without him",
+            label: "Shop 1 without Patrick",
             color: STAFFING_COLORS["shop-1-without"],
             values: pairs["shop-1-without"],
           },
         ]}
-        refValue={ref2}
-        refLabel={refName}
-        unit={unit}
-        recommendedId={recommendedId}
-        result={result2}
-        kind={isScatter ? "scatter" : "line"}
-      />
-
-      <h3 className="mt-8 text-xl font-bold">
-        Chart 3: both scenarios combined ({heading})
-      </h3>
-      <p className="mt-2 max-w-prose text-muted">
-        Green and blue {isScatter ? "dots" : "lines"} = full pairing totals.
-        Dashed line shows {refName} for the Shop 1 pairing; Shop 2&apos;s value
-        is noted below.
-      </p>
-      <PairLineChart
-        title={`Both exclusive pairings (${heading})`}
-        days={pairs.days}
-        series={[
+        refs={[
           {
-            id: "shop-1-choice",
-            label: "Shop 1 pairing total",
-            color: COLORS["shop-1-choice"],
-            values: pairs["shop-1-choice"],
+            value: past1With,
+            label: "Shop 1 w/ Patrick",
+            color: STAFFING_COLORS["shop-1-with"],
           },
           {
-            id: "shop-2-choice",
-            label: "Shop 2 pairing total",
-            color: COLORS["shop-2-choice"],
-            values: pairs["shop-2-choice"],
+            value: past2Without,
+            label: "Shop 2 w/o Patrick",
+            color: STAFFING_COLORS["shop-2-without"],
+          },
+          {
+            value: past2With,
+            label: "Shop 2 w/ Patrick",
+            color: STAFFING_COLORS["shop-2-with"],
+          },
+          {
+            value: past1Without,
+            label: "Shop 1 w/o Patrick",
+            color: STAFFING_COLORS["shop-1-without"],
           },
         ]}
-        refValue={ref1}
-        refLabel={`${isPast ? "past" : "average"} (Shop 1 pairing)`}
         unit={unit}
         recommendedId={recommendedId}
-        result={result3}
-        compare={answer ? { probe, answer } : undefined}
+        result={`${result1} ${result2}`}
         kind={isScatter ? "scatter" : "line"}
       />
-      <p className="mt-2 text-center text-sm text-[#64748b]">
-        Chart 1 (Shop 1 pairing) {isPast ? "past" : "average"} ≈ {fmt(ref1)}{" "}
-        {unit}/day · Chart 2 (Shop 2 pairing) {isPast ? "past" : "average"} ≈{" "}
-        {fmt(ref2)} {unit}/day
-      </p>
     </div>
   );
 }
 
 /**
  * Two trios of exclusive-pairing charts:
- *   first scatter charts vs past cars fixed per day,
- *   then line charts vs average per day.
+ *   first scatter charts vs past cars fixed by day,
+ *   then line charts vs average by day.
  */
 export function ExclusivePairScatter({
   probe,
@@ -609,11 +550,6 @@ export function ExclusivePairScatter({
   const recommendedId: PairId =
     recommended === "shop-2" ? "shop-2-choice" : "shop-1-choice";
 
-  const past1 = pastAvgDaily(probe, "shop-1-choice");
-  const past2 = pastAvgDaily(probe, "shop-2-choice");
-  const avg1 = average(pairs["shop-1-choice"]);
-  const avg2 = average(pairs["shop-2-choice"]);
-
   return (
     <div id="exclusive-pair-lines">
       <ExclusiveTrio
@@ -621,20 +557,7 @@ export function ExclusivePairScatter({
         unit={unit}
         pairs={pairs}
         recommendedId={recommendedId}
-        ref1={past1}
-        ref2={past2}
         probe={probe}
-        answer={answer}
-      />
-      <ExclusiveTrio
-        mode="average"
-        unit={unit}
-        pairs={pairs}
-        recommendedId={recommendedId}
-        ref1={avg1}
-        ref2={avg2}
-        probe={probe}
-        answer={answer}
       />
     </div>
   );

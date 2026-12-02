@@ -2,7 +2,6 @@ import {
   ChartConclusion,
   ChartTitle,
   ChartWithLegend,
-  collectiveResultLine,
 } from "@/components/capstone/ChartResultBanner";
 import {
   CapstonePlotPanel,
@@ -60,8 +59,8 @@ export function OutcomeChart({
   const gap = 28;
   const padL = 64;
   const padR = 28;
-  const padT = 52;
-  const padB = 64;
+  const padT = 30;
+  const padB = 34;
   const h = padT + histograms.length * panelH + (histograms.length - 1) * gap + padB;
   const plotW = w - padL - padR;
 
@@ -69,10 +68,25 @@ export function OutcomeChart({
   const limitX = x(limit);
   const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
 
+  const choice =
+    options.find((o) => o.recommended) ?? options[0];
+  const other = options.find((o) => !o.recommended) ?? options[1];
+  const chosenOut = answer.outcomes[choice.id];
+  const otherOut = answer.outcomes[other.id];
+  const shortIn100 = Math.round(chosenOut.chanceShort * 100);
+  const otherShortIn100 = Math.round(otherOut.chanceShort * 100);
+  const beatsIn100 = Math.round(answer.chanceActionBeatsOther * 100);
+  const histogramConclusion =
+    `On these histograms, the red dashed line is the ${fmt(limit)} ${unit} floor. ` +
+    `${choice.label} has less mass left of that line (about ${shortIn100} in 100 short) ` +
+    `than ${other.label} (about ${otherShortIn100} in 100). ` +
+    `${choice.label} also sits farther right overall and beats ${other.label} in about ` +
+    `${beatsIn100} of 100 paired quarters — so the graph supports choosing ${choice.label}.`;
+
   return (
     <div
       data-capstone="outcome-chart"
-      className="mt-3 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
+      className="mt-0 overflow-x-auto rounded-lg capstone-chart p-1 shadow-md"
     >
       <ChartTitle>
         Outcome histograms — simulated quarter totals for each exclusive choice
@@ -101,6 +115,9 @@ export function OutcomeChart({
       <svg
         viewBox={`0 0 ${w} ${h}`}
         width="100%"
+        height="auto"
+        preserveAspectRatio="xMidYMin meet"
+        style={{ display: "block", height: "auto", maxWidth: "100%" }}
         role="img"
         aria-label={`Histograms of ${all.length / options.length} simulated results per option, with shortfall floor at ${fmt(limit)} ${unit}`}
       >
@@ -221,9 +238,9 @@ export function OutcomeChart({
       </svg>
       </ChartWithLegend>
       <ChartConclusion
-        result={collectiveResultLine(probe, answer)}
+        label="Conclusion:"
+        result={histogramConclusion}
         embedded
-        compare={{ probe, answer }}
       />
     </div>
   );

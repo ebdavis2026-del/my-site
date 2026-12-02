@@ -90,12 +90,7 @@ body {
 
 /* Preferred pink, a bit more see-through so buildings stay clear. */
 .floral-shade-light {
-  background: linear-gradient(
-    165deg,
-    rgba(255, 246, 250, 0.58),
-    rgba(255, 238, 245, 0.5),
-    rgba(255, 249, 244, 0.52)
-  );
+  background: transparent;
   border-radius: 1.25rem;
   backdrop-filter: blur(1.75px);
   font-weight: 700;
@@ -132,8 +127,8 @@ body {
 
 /* Chart cards: light packet look (beige ground, dark ink). */
 :root {
-  --capstone-chart-bg: #e9e7e3;
-  --capstone-legend-bg: #e9e7e3;
+  --capstone-chart-bg: transparent;
+  --capstone-legend-bg: #dcfce7;
   --capstone-legend-ink: #111827;
   --capstone-chart-ink: #0a0a0a;
   --capstone-chart-muted: #1f2937;
@@ -157,15 +152,218 @@ body {
   color: var(--capstone-chart-ink);
   background-color: var(--capstone-chart-bg);
   background-image: none;
-  /* Outside frame only — does not draw into chart content. */
-  border: 5px solid #0a0a0a;
+  /* No outer frame — graph and legend sit directly on the page. */
+  border: none;
   box-shadow: none;
+}
+
+/* Wide causal / recipe DAGs: scroll so quota / met circles (11–15) stay reachable. */
+.capstone-chart.capstone-dag {
+  overflow: auto;
 }
 
 .capstone-chart svg,
 .capstone-chart svg text,
 .capstone-chart-legend {
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Capstone report: single spaced. */
+main.floral-shade-light,
+main.floral-shade-light *,
+main.floral-shade-light *::before,
+main.floral-shade-light *::after {
+  line-height: 1 !important;
+}
+
+/* Every graph: single spaced, graph sits right under its header. */
+main.floral-shade-light .capstone-chart > h3 {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 2px !important;
+}
+main.floral-shade-light .capstone-chart > h3 + div,
+main.floral-shade-light .capstone-chart > h3 + figure {
+  margin-top: 0 !important;
+}
+/* The plot frame starts at the top of the SVG, right under the header rule. */
+main.floral-shade-light .capstone-chart svg {
+  margin-top: 0 !important;
+}
+/* ChartWithLegend wrapper (mt-2) directly under the header: no extra gap. */
+main.floral-shade-light .capstone-chart > h3 + div.mt-2 {
+  margin-top: 0 !important;
+}
+main.floral-shade-light .capstone-chart {
+  padding-top: 2px !important;
+}
+main.floral-shade-light .capstone-chart > .mt-4,
+main.floral-shade-light .capstone-chart > .mt-3 {
+  margin-top: 12px !important;
+}
+
+/* Histograms: narrow legend, conclusion directly under the graph. */
+#histograms .capstone-chart-legend {
+  width: 96px !important;
+  min-width: 96px !important;
+  max-width: 96px !important;
+}
+#histograms .capstone-chart-legend p,
+#histograms .capstone-chart-legend li,
+#histograms .capstone-chart-legend span {
+  font-size: 10px !important;
+}
+/* Histogram + all graphs: conclusion sits right under the svg (no gap). */
+main.floral-shade-light .capstone-chart > div.mt-4 {
+  margin-top: 2px !important;
+}
+/* Causal Story section: left aligned. */
+#causal-story,
+#causal-story p,
+#causal-story li,
+#causal-story h1,
+#causal-story h2,
+#causal-story h3,
+#causal-story h4,
+#causal-story th,
+#causal-story td,
+#causal-story figcaption {
+  text-align: left !important;
+}
+#causal-story .capstone-chart svg[width="100%"] {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+/* Causal Story graph: fits standard 8.5x11.5 page, pulled left, natural height (no 400px squash). */
+#causal-story .capstone-chart svg[width="100%"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: block;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+#causal-story .capstone-chart {
+  overflow-x: auto;
+}
+/* Narrow legend so the DAG can be a little bigger, still within the page. */
+#causal-story .capstone-chart-legend {
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+}
+#causal-story .capstone-chart-legend p,
+#causal-story .capstone-chart-legend li,
+#causal-story .capstone-chart-legend span {
+  font-size: 11px !important;
+}
+
+/* Cars Fixed By Day: same treatment as Causal Story — left aligned, fits standard 8.5x11.5 page, legend right but narrower, graph bigger within page. */
+#cars-fixed,
+#cars-fixed p,
+#cars-fixed li,
+#cars-fixed h1,
+#cars-fixed h2,
+#cars-fixed h3,
+#cars-fixed h4 {
+  text-align: left !important;
+}
+#cars-fixed .capstone-chart svg[width="100%"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: block;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+#cars-fixed .capstone-chart {
+  overflow-x: auto;
+}
+#cars-fixed .capstone-chart-legend {
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+}
+#cars-fixed .capstone-chart-legend p,
+#cars-fixed .capstone-chart-legend li,
+#cars-fixed .capstone-chart-legend span {
+  font-size: 11px !important;
+}
+
+/* Recipe DAG: no gap above the diagram (sits right under its heading). */
+[id^="recipe-dag-result"] > div:first-child {
+  margin-top: 0 !important;
+}
+
+/* The global 400px chart height letterboxes the DAG (blank band above it);
+   let the DAG svg size from its own aspect ratio so it hugs the top. */
+main.floral-shade-light [id^="recipe-dag-result"] svg[width="100%"] {
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Capstone report: remove extra paragraph / list gaps so text is truly single-spaced where possible. */
+main.floral-shade-light p,
+main.floral-shade-light li,
+main.floral-shade-light h1,
+main.floral-shade-light h2,
+main.floral-shade-light h3,
+main.floral-shade-light h4 {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+main.floral-shade-light ol,
+main.floral-shade-light ul {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+main.floral-shade-light li + li {
+  margin-top: 0 !important;
+}
+main.floral-shade-light [class*="space-y-"] > * + * {
+  margin-top: 0 !important;
+}
+/* Keep only a hair of breathing room between major blocks, not double spacing. */
+main.floral-shade-light section + section,
+main.floral-shade-light section + p,
+main.floral-shade-light section + h2 {
+  margin-top: 0.25rem !important;
+}
+
+/* Capstone report: Times New Roman throughout. */
+main.floral-shade-light,
+main.floral-shade-light *,
+main.floral-shade-light *::before,
+main.floral-shade-light *::after {
+  font-family: "Times New Roman", Times, serif !important;
+}
+
+/* Capstone graphs: full width, natural height (no letterbox band above the frame). */
+main.floral-shade-light .capstone-chart svg[width="100%"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Charts in the 2×2 Cars Fixed By Day box fill their quadrant
+   (the grid itself makes each chart half the box width). */
+#recommendation-quarters .capstone-chart svg[width="100%"] {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* Dark labels on the light beige chart ground. */
@@ -203,7 +401,7 @@ body {
 /* CapstonePlotPanel uses --capstone-chart-bg (#e9e7e3). */
 
 .capstone-chart-legend {
-  background-color: var(--capstone-legend-bg) !important;
+  background-color: transparent !important;
   border: 2.5px solid var(--capstone-recommended);
   color: var(--capstone-legend-ink);
 }

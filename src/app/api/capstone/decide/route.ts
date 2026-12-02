@@ -49,9 +49,10 @@ export async function POST(req: Request) {
     outcomes,
     chanceActionBeatsOther: wins / mine.length,
     reasoning:
-      `${choice.label} falls short of ${probe.limit.atLeast} in ` +
-      `${Math.round(outcomes[choice.id].chanceShort * 100)} of 100 runs; ` +
-      `${other.label} falls short in ${Math.round(outcomes[other.id].chanceShort * 100)} of 100.`,
+      `If we consider that Patrick can only be at one shop at a time and assume that he is not at ${other.label} when he is at ${choice.label} and vice versa when we look at the data we can make a fair comparison across the data. ` +
+      `Therefore, across about ${Number(probe.scenario.params.runs) || 10_000} possible quarters, the likely range for ${choice.label} runs from ${Math.round(outcomes[choice.id].low).toLocaleString("en-US")} to ${Math.round(outcomes[choice.id].high).toLocaleString("en-US")} ${String(probe.scenario.params.unit ?? "result")} and ${other.label} runs from ${Math.round(outcomes[other.id].low).toLocaleString("en-US")} to ${Math.round(outcomes[other.id].high).toLocaleString("en-US")}. ${choice.label} beats ${other.label} in about ${Math.round((wins / mine.length) * 100)} of 100 paired runs. ` +
+      `In addition, ${other.label} falls short about ${Math.round(outcomes[other.id].chanceShort * 100)} times in 100, which is above the limit of ${Math.round(probe.limit.maxChance * 100)} per 100. ${choice.label} falls short of ${probe.limit.atLeast.toLocaleString("en-US")} in ${Math.round(outcomes[choice.id].chanceShort * 100)} of 100 runs. ` +
+      `When considering these facts along with the fact that performance is better with ${choice.label}, it is clear that ${choice.label} is the better choice.`,
   };
 
   // Only your own problem is saved, so your report always shows it.

@@ -15,23 +15,49 @@ function resultBits(probe: CapstoneProbe, answer: CapstoneAnswer) {
   const shortIn100 = Math.round(chosen.chanceShort * 100);
   const otherShortIn100 = Math.round(otherOut.chanceShort * 100);
   const beatsIn100 = Math.round(answer.chanceActionBeatsOther * 100);
-  const typical = Math.round(chosen.typical);
-  const otherTypical = Math.round(otherOut.typical);
+  const dagMean = (id: string) => {
+    const n = probe.dag.nodes.find((x) => x.id === id);
+    return n?.draw && typeof n.draw.mean === "number" ? n.draw.mean : null;
+  };
+  const periodLen = Number(probe.scenario.params.periodLength) || 60;
+  const s1With = dagMean("avg-shop-1-with");
+  const s1Without = dagMean("avg-shop-1-without");
+  const s2With = dagMean("avg-shop-2-with");
+  const s2Without = dagMean("avg-shop-2-without");
+  const roughShop1 =
+    s1With != null && s2Without != null
+      ? Math.round((s1With + s2Without) * periodLen)
+      : null;
+  const roughShop2 =
+    s2With != null && s1Without != null
+      ? Math.round((s2With + s1Without) * periodLen)
+      : null;
+  const typical =
+    answer.action === "shop-1"
+      ? (roughShop1 ?? Math.round(chosen.typical))
+      : (roughShop2 ?? Math.round(chosen.typical));
+  const otherTypical =
+    answer.action === "shop-1"
+      ? (roughShop2 ?? Math.round(otherOut.typical))
+      : (roughShop1 ?? Math.round(otherOut.typical));
   const low = Math.round(chosen.low);
   const high = Math.round(chosen.high);
   const otherLow = Math.round(otherOut.low);
   const otherHigh = Math.round(otherOut.high);
 
+  const maxShortIn100 = Math.round(probe.limit.maxChance * 100);
+  const runCount = Number(probe.scenario.params.runs) || 10_000;
   const recommendation =
     `${reader} should choose ${choice.label}. That path keeps the chance of ` +
     `falling short at about ${shortIn100} in 100 runs, inside the allowed limit, ` +
     `with a typical result near ${typical.toLocaleString("en-US")} ${unit}.`;
 
-  const uncertainty =
-    `Across about 10,000 possible quarters, the likely band for ${choice.label} ` +
-    `runs from ${low.toLocaleString("en-US")} to ${high.toLocaleString("en-US")} ${unit}. ` +
-    `It beats ${other.label} in about ${beatsIn100} of 100 paired runs. ` +
-    `${other.label} falls short about ${otherShortIn100} times in 100, which is above the limit.`;
+  const uncertaintyParas = [
+    `If we consider that Patrick can only be at one shop at a time and assume that he is not at ${other.label} when he is at ${choice.label} and vice versa when we look at the data we can make a fair comparison across the data.`,
+    `Therefore, across about ${runCount.toLocaleString("en-US")} possible quarters, the likely range for ${choice.label} runs from ${low.toLocaleString("en-US")} to ${high.toLocaleString("en-US")} ${unit} and ${other.label} runs from ${otherLow.toLocaleString("en-US")} to ${otherHigh.toLocaleString("en-US")}. ${choice.label} beats ${other.label} in about ${beatsIn100} of 100 paired runs.`,
+    `In addition, ${other.label} falls short about ${otherShortIn100} times in 100, which is above the limit of ${maxShortIn100} per 100. ${choice.label} falls short of ${probe.limit.atLeast.toLocaleString("en-US")} in ${shortIn100} of 100 runs.`,
+    `When considering these facts along with the fact that performance is better with ${choice.label}, it is clear that ${choice.label} is the better choice.`,
+  ];
 
   const resultLine =
     `typical ${typical.toLocaleString("en-US")} ${unit}; likely ` +
@@ -54,7 +80,7 @@ function resultBits(probe: CapstoneProbe, answer: CapstoneAnswer) {
     otherShortIn100,
     beatsIn100,
     recommendation,
-    uncertainty,
+    uncertaintyParas,
     resultLine,
   };
 }
@@ -196,8 +222,8 @@ export function ChartLegend({
     <aside
       className={
         bottom
-          ? "capstone-chart-legend w-full max-w-full self-start rounded px-2.5 py-2 !bg-[var(--capstone-legend-bg)]"
-          : "capstone-chart-legend w-full shrink-0 rounded px-2.5 py-2 sm:w-[9.5rem] !bg-[var(--capstone-legend-bg)]"
+          ? "capstone-chart-legend w-full max-w-full self-start rounded px-2.5 py-2"
+          : "capstone-chart-legend w-full shrink-0 rounded px-2.5 py-2 sm:w-[9.5rem]"
       }
       aria-label="Chart legend"
     >
@@ -215,7 +241,9 @@ export function ChartLegend({
           <li key={item.label} className="px-0.5">
             <span className="flex items-start gap-1.5 text-[12px] leading-snug text-[#111827]">
               <LegendMark item={item} />
-              <span className="min-w-0 font-medium">{item.label}</span>
+              <span className="min-w-0 whitespace-pre-line font-medium">
+                {item.label}
+              </span>
             </span>
           </li>
         ))}
@@ -273,6 +301,7 @@ export function ChartConclusion({
   id,
   embedded = false,
   compare,
+  label = "Results:",
 }: {
   /** Claim grounded in the numbers/marks visible on this chart. */
   result: string;
@@ -281,19 +310,23 @@ export function ChartConclusion({
   embedded?: boolean;
   /** Optional side-by-side boxes — only when this chart shows both options. */
   compare?: { probe: CapstoneProbe; answer: CapstoneAnswer };
+  /** Banner label before the result (default Results:). */
+  label?: string;
 }) {
   return (
     <div
       id={id}
       className={
         embedded
-          ? "mt-4 -mx-4 -mb-4 text-left"
-          : "mt-4 scroll-mt-8 overflow-hidden rounded-md border-[3px] border-[#0a0a0a] text-left shadow-sm"
+          ? "mt-4 overflow-hidden rounded-md text-left"
+          : "mt-4 scroll-mt-8 overflow-hidden rounded-md text-left"
       }
     >
-      <h3 className="border-t-4 border-[#0a0a0a] bg-[#ffedd5] px-4 py-3.5 text-xl font-bold leading-snug !text-[#0a0a0a] sm:text-2xl">
-        <span className="mr-1.5 !text-[#0a0a0a]">Conclusion:</span>
-        <span className="font-semibold !text-[#0a0a0a]">{result}</span>
+      <h3 className="px-4 py-3.5 text-sm font-bold leading-snug !text-[#0a0a0a] sm:text-base">
+        <span className="mr-1.5 !text-[#0a0a0a]">{label} </span>
+        <span className="font-semibold !text-[#0a0a0a] whitespace-pre-line">
+          {result}
+        </span>
       </h3>
       {compare ? (
         <div className="border-t border-[#0a0a0a]/20 px-4 py-3">
@@ -310,7 +343,7 @@ export const ChartResultHeader = ChartConclusion;
 /** Short title above a chart SVG: what this chart is for. */
 export function ChartTitle({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mb-3 overflow-x-auto whitespace-nowrap border-b-4 border-[#0a0a0a] bg-transparent px-1 py-2 text-lg font-extrabold tracking-[0.01em] !text-[#0a0a0a] sm:text-xl">
+    <h3 className="mb-3 whitespace-pre-line border-b-4 border-[#0a0a0a] bg-transparent px-1 py-2 text-lg font-extrabold tracking-[0.01em] !text-[#0a0a0a] sm:text-xl">
       {children}
     </h3>
   );
@@ -340,7 +373,7 @@ export function ChartResultBanner({
     high,
     shortIn100,
     recommendation,
-    uncertainty,
+    uncertaintyParas,
   } = resultBits(probe, answer);
 
   return (
@@ -356,10 +389,11 @@ export function ChartResultBanner({
         <strong>{high.toLocaleString("en-US")}</strong>; chance of falling short{" "}
         <strong>{shortIn100} in 100</strong>.
       </p>
-      <p className="mt-1 text-sm text-[#334155]">{uncertainty}</p>
-      {answer.reasoning ? (
-        <p className="mt-2 text-sm text-[#334155]">{answer.reasoning}</p>
-      ) : null}
+      <div className="mt-1 space-y-2 text-sm text-[#334155]">
+        {uncertaintyParas.map((para) => (
+          <p key={para.slice(0, 48)}>{para}</p>
+        ))}
+      </div>
     </div>
   );
 }

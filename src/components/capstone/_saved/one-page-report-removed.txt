@@ -1,0 +1,42 @@
+Removed from /capstone page (section id="one-page-report") on 2026-12-02.
+Paste back into src/app/capstone/page.tsx to restore (before the final
+CompareAndRecommendChart <section>):
+
+      <section
+        id="one-page-report"
+        className="mt-4 scroll-mt-8 px-6 py-8"
+      >
+        <p className="mt-2 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          Patrick works 60 days in a quarter. The goal is to fix at least
+          3,660 cars fixed. He can only be at one shop each day, so every
+          day counts as one exclusive choice: Shop 1 with Patrick and Shop 2
+          without Patrick, or Shop 2 with Patrick and Shop 1 without
+          Patrick. Both shops still add to the quarter total.
+        </p>
+
+        <p className="mt-1 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          Using averages, Shop 1 choice is about 37 + 27.7 ≈ 64.7 cars
+          fixed/day, or about 3,882 for the quarter. Shop 2 Choice is about
+          32.5 + 32.6 ≈ 65.1 cars fixed/day, or about 3,906 for the quarter.
+          On these middle numbers Shop 2 Choice can look a little higher,
+          but the middle alone is not the decision rule.
+        </p>
+
+        <p className="mt-1 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          The outcome histograms show what happens across many possible
+          quarters. Shop 1 choice has a likely range of about 3,665 to
+          4,088 cars fixed and falls short of 3,660 in only about 5 out of
+          100 runs. Shop 2 Choice has a likely range of about 3,463 to
+          4,345 cars fixed and falls short about 18 out of 100 times. The
+          business can accept falling short at most 10 in 100. Shop 2 Choice
+          exceeds that limit; Shop 1 choice stays well inside it.
+        </p>
+
+        <p className="mt-1 max-w-prose text-base leading-relaxed text-[#1f2937]">
+          The recipe DAG shows the same exclusive paths with boxes and
+          arrows: middle row left to right is Shop 1 with Patrick and Shop 2
+          without Patrick versus Shop 1 without Patrick and Shop 2 with
+          Patrick. That model shows causation and which path feeds the
+          quarter total that can meet the goal.
+        </p>
+      </section>
