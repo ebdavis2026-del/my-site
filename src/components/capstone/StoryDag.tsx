@@ -349,6 +349,8 @@ export function StoryDag({
   return (
     <div
       id="causal-story-dag"
+      data-capstone="dag"
+      data-nodes={probe.dag.nodes.length}
       className="capstone-dag mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-0 shadow-md"
     >
       <span className="relative z-10 m-1 w-fit border-2 border-[#15803d] bg-white px-2 py-0.5 text-xs font-extrabold text-[#0f172a]">Exhibit 6</span>
@@ -614,6 +616,10 @@ export function StoryDag({
         </svg>
         </div>
       </ChartWithLegend>
+      <p className="px-3 py-2 text-[11px] leading-[13px] text-[#1f2937]">
+        <strong>The recipe in plain words:</strong>{" "}
+        {probe.dag.nodes.map((n, i) => `${i + 1}) ${n.plain}`).join(" ")}
+      </p>
 
     </div>
   );

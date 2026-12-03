@@ -218,7 +218,7 @@ export function PatrickShopStripChart({
           ? `Shop 2 meets the quarter plan of ${fmtWhole(quota)}; Shop 1 falls short.`
           : `Neither clears the quarter plan of ${fmtWhole(quota)}.`);
   return (
-    <div id="patrick-shop-strip" className="mt-0 rounded-lg capstone-chart p-0 shadow-md">
+    <div id="patrick-shop-strip" data-capstone="all-data-chart" data-points={probe.history.length} className="mt-0 rounded-lg capstone-chart p-0 shadow-md">
       <span className="relative z-10 m-1 w-fit border-2 border-[#15803d] bg-white px-2 py-0.5 text-xs font-extrabold text-[#0f172a]">Exhibit 1</span>
       <p className="px-3 pb-1 pt-1 text-[15px] font-extrabold leading-tight text-[#0a0a0a]" style={{ textAlign: "center" }}>Cars Fixed by Day — Median and Average</p>
       <ChartWithLegend
