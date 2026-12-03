@@ -186,7 +186,7 @@ function PairingCenterChart({
           ? "history-vs-average-pairs"
           : "history-vs-median-pairs"
       }
-      className="mt-3 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
+      className="mt-3 overflow-x-auto rounded-lg capstone-chart p-0 shadow-md"
     >
       <ChartTitle>
         {center === "average"
@@ -255,7 +255,7 @@ function PairingCenterChart({
           width="100%"
           role="img"
           aria-label={`Exclusive Scenarios compared by adding each side's ${markLabel}. Shop 1 choice and Shop 2 choice, with black ${markLabel} marks.`}
-        >
+         preserveAspectRatio="none">
           <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
           <CapstonePlotPanel w={w} h={h} />
 
@@ -264,7 +264,8 @@ function PairingCenterChart({
           <text
             x={22}
             y={(padT + h - padB) / 2}
-            fontSize="18"
+            fontSize="30"
+            fontWeight="800"
             fill={PLOT_INK}
             transform={`rotate(-90 22 ${(padT + h - padB) / 2})`}
             textAnchor="middle"
@@ -300,7 +301,7 @@ function PairingCenterChart({
                   opacity={0.95}
                 />
                 <line x1={padL - 4} y1={yy} x2={padL} y2={yy} stroke={PLOT_INK} />
-                <text x={padL - 8} y={yy + 4} textAnchor="end" fontSize="15" fill={PLOT_INK}>
+                <text x={padL - 8} y={yy + 4} textAnchor="end" fontSize="24" fill={PLOT_INK}>
                   {Math.round(v)}
                 </text>
               </g>
@@ -339,7 +340,7 @@ function PairingCenterChart({
                   x={cx0}
                   y={yy - 16}
                   textAnchor="middle"
-                  fontSize="18"
+                  fontSize="24"
                   fontWeight="800"
                   fill={markColor}
                   stroke="#ffffff"
@@ -352,7 +353,7 @@ function PairingCenterChart({
                   x={cx0}
                   y={yy + 28}
                   textAnchor="middle"
-                  fontSize="14"
+                  fontSize="22"
                   fontWeight="700"
                   fill={markColor}
                   stroke="#ffffff"
@@ -367,7 +368,7 @@ function PairingCenterChart({
                     x={cx0}
                     y={h - padB + 26 + li * 18}
                     textAnchor="middle"
-                    fontSize="15"
+                    fontSize="24"
                     fontWeight={li === 0 ? "700" : "600"}
                     fill={g.color}
                     stroke="#ffffff"
@@ -382,6 +383,8 @@ function PairingCenterChart({
           })}
         </svg>
       </ChartWithLegend>
+
+      
       <p className="mt-2 text-sm text-muted">
         This {markLabel} chart compares the two exclusive Scenarios directly.
         Each Scenario adds the two sides&apos; {markLabel}s; the bold black bar
@@ -582,15 +585,9 @@ function HistoryDotsChart({
             "data-points": rows.length,
           }
         : { id: "history-vs-average" })}
-      className="mt-3 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
+      className="mt-3 overflow-x-auto rounded-lg capstone-chart p-0 shadow-md"
     >
-      <ChartTitle>
-        <span className="inline-block whitespace-nowrap">
-          {center === "average"
-            ? "Documentation: Average Cars Fixed By Day for Shop 1 & Shop 2"
-            : "Documentation: Median for Past Cars Fixed By Day for Shop 1 & Shop 2"}
-        </span>
-      </ChartTitle>
+      <span className="relative z-10 m-1 w-fit border-2 border-[#15803d] bg-white px-2 py-0.5 text-xs font-extrabold text-[#0f172a]">Exhibit 3</span>
       <ChartWithLegend
         items={[
           ...groups.map((g) => {
@@ -627,7 +624,7 @@ function HistoryDotsChart({
           width="100%"
           role="img"
           aria-label={`Cars fixed in the past. One dot per day cars were fixed (${rows.length} total). A horizontal mark shows each group's ${markLabel}.`}
-        >
+         preserveAspectRatio="none">
           <rect
             x={0}
             y={0}
@@ -648,12 +645,12 @@ function HistoryDotsChart({
           <text
             x={22}
             y={(padT + h - padB) / 2}
-            fontSize="18"
+            fontSize="29"
             fill={PLOT_INK}
             transform={`rotate(-90 22 ${(padT + h - padB) / 2})`}
             textAnchor="middle"
           >
-            {unit}
+            Cars Fixed That Day
           </text>
           {groups.map((g, gi) => (
             <rect
@@ -694,7 +691,7 @@ function HistoryDotsChart({
                   x={padL - 8}
                   y={yy + 4}
                   textAnchor="end"
-                  fontSize="15"
+                  fontSize="24"
                   fill={PLOT_INK}
                 >
                   {Math.round(v)}
@@ -736,9 +733,9 @@ function HistoryDotsChart({
                 />
                 <text
                   x={cx0}
-                  y={y(g.centerValue) - 12}
+                  y={y(g.centerValue) - (gi % 2 === 0 ? 12 : 38)}
                   textAnchor="middle"
-                  fontSize="18"
+                  fontSize="26"
                   fontWeight="800"
                   fill={markColor}
                   stroke="#ffffff"
@@ -751,9 +748,9 @@ function HistoryDotsChart({
                   <text
                     key={li}
                     x={cx0}
-                    y={h - padB + 26 + li * 20}
+                    y={h - padB + 14 + li * 18}
                     textAnchor="middle"
-                    fontSize="19"
+                    fontSize="20"
                     fontWeight={li === 0 ? "700" : "600"}
                     fill={g.color}
                   >
@@ -762,7 +759,7 @@ function HistoryDotsChart({
                 ))}
                 <text
                   x={cx0}
-                  y={h - 16}
+                  y={h - 6}
                   textAnchor="middle"
                   fontSize="18"
                   fontWeight="700"
@@ -775,7 +772,6 @@ function HistoryDotsChart({
           })}
         </svg>
       </ChartWithLegend>
-      <ChartConclusion result={chartResult} embedded />
     </div>
   );
 }

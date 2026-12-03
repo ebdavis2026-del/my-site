@@ -127,7 +127,7 @@ function ShopVsPastChart({
     return (
       <div
         id={anchorId}
-        className="mt-4 rounded-lg capstone-chart p-4 shadow-md"
+        className="mt-4 rounded-lg capstone-chart p-0 shadow-md"
       >
         <ChartTitle>
           Shop {shop} actual cars fixed by day (with Patrick)
@@ -149,7 +149,7 @@ function ShopVsPastChart({
   const padL = 56;
   const padR = 28;
   const padT = 34;
-  const padB = 34;
+  const padB = 58;
   const w = 800;
   const h = 460;
   const plotW = w - padL - padR;
@@ -175,7 +175,7 @@ function ShopVsPastChart({
   return (
     <div
       id={anchorId}
-      className="mt-4 rounded-lg capstone-chart p-4 shadow-md"
+      className="mt-4 rounded-lg capstone-chart p-0 shadow-md"
     >
       <ChartTitle>
         Shop {shop} actual cars fixed by day (with Patrick)
@@ -204,7 +204,7 @@ function ShopVsPastChart({
         width="100%"
         role="img"
         aria-label={`Shop ${shop} actual cars fixed by day from history with Patrick (${days} days; past average ${fmt(pastPerDay)} ${unit})`}
-      >
+       preserveAspectRatio="none">
         <rect x={0} y={0} width={w} height={h} fill="var(--capstone-chart-bg)" />
         <CapstonePlotPanel w={w} h={h} />
 
@@ -225,7 +225,7 @@ function ShopVsPastChart({
                 x={padL - 10}
                 y={yy + 4}
                 textAnchor="end"
-                fontSize="15"
+                fontSize="24"
                 fill={PLOT_MUTED}
               >
                 {fmt(v)}
@@ -252,12 +252,12 @@ function ShopVsPastChart({
           x={20}
           y={(padT + plotBottom) / 2}
           textAnchor="middle"
-          fontSize="17"
-          fontWeight="700"
+          fontSize="30"
+          fontWeight="800"
           fill={PLOT_INK}
           transform={`rotate(-90 20 ${(padT + plotBottom) / 2})`}
         >
-          Cars fixed by day
+          Cars Fixed That Day
         </text>
 
         <line
@@ -341,7 +341,7 @@ function ShopVsPastChart({
                   x={xx}
                   y={plotBottom + 24}
                   textAnchor="middle"
-                  fontSize="13"
+                  fontSize="21"
                   fontWeight="600"
                   fill={PLOT_MUTED}
                 >
@@ -355,7 +355,7 @@ function ShopVsPastChart({
           x={padL + plotW / 2}
           y={plotBottom + 48}
           textAnchor="middle"
-          fontSize="17"
+          fontSize="27"
           fontWeight="700"
           fill={PLOT_INK}
         >
@@ -471,7 +471,7 @@ function simulateFourStaffingDays(probe: CapstoneProbe): {
 /**
  * Four lines: Shop 1/2 with and without Patrick, cars fixed by day over the quarter.
  */
-function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
+export function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
   const unit = String(probe.scenario.params.unit ?? "cars fixed");
   const { days, series } = simulateFourStaffingDays(probe);
   const allVals = series.flatMap((s) => s.values);
@@ -481,9 +481,9 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
   const maxY = Math.ceil((rawMax * 1.05) / 5) * 5;
 
   const padL = 56;
-  const padR = 28;
+  const padR = 140;
   const padT = 34;
-  const padB = 34;
+  const padB = 58;
   const w = 800;
   const h = 460;
   const plotW = w - padL - padR;
@@ -506,6 +506,7 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
   const means = series.map((s) => ({
     ...s,
     mean: historyMeanForSeries(probe, s.id, s.values),
+    count: historyCountForSeries(probe, s.id),
   }));
   const byId = Object.fromEntries(means.map((s) => [s.id, s.mean]));
   const s1With = byId["shop-1-with"] ?? 0;
@@ -515,22 +516,21 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
   const shop1Choice = s1With + s2Without;
   const shop2Choice = s2With + s1Without;
   const chartResult =
-    `Shop 1 Choice is Shop 1 with Patrick (${fmt(s1With)} avg cars by day) + ` +
-    `Shop 2 without Patrick (${fmt(s2Without)} avg cars by day) = ` +
+    `Shop 1 Choice is Shop 1 with Patrick (${fmt(s1With)} average cars by day) + ` +
+    `Shop 2 without Patrick (${fmt(s2Without)} average cars by day) = ` +
     `${fmt(s1With)} + ${fmt(s2Without)} = ${fmt(shop1Choice)} car fixes per day for both shops combined. ` +
-    `Also Shop 2 Choice is Shop 2 with Patrick (${fmt(s2With)} avg cars by day) + ` +
-    `Shop 1 without Patrick (${fmt(s1Without)} avg by day) = ` +
+    `Also Shop 2 Choice is Shop 2 with Patrick (${fmt(s2With)} average cars by day) + ` +
+    `Shop 1 without Patrick (${fmt(s1Without)} average by day) = ` +
     `${fmt(s2With)} + ${fmt(s1Without)} = ${fmt(shop2Choice)} car fixes per day for both shops combined. ` +
     `Recommendation favors the option that stays inside the shortfall limit (typical near 3,882 cars fixed over a full quarter).`;
 
   return (
     <div
       id="four-staffing-lines"
-      className="mt-0 rounded-lg capstone-chart p-1 shadow-md"
+      className="mt-0 rounded-lg capstone-chart p-0 shadow-md"
     >
-      <ChartTitle>
-        Cars fixed by day over the quarter for Shop 1 & Shop 2
-      </ChartTitle>
+      <span className="relative z-10 m-1 w-fit border-2 border-[#15803d] bg-white px-2 py-0.5 text-xs font-extrabold text-[#0f172a]">Exhibit 2</span>
+      <p className="px-3 pb-1 pt-1 text-[15px] font-extrabold leading-tight text-[#0a0a0a]" style={{ textAlign: "center" }}>Cars Fixed Per Day Per Quarter in the Past</p>
       <ChartWithLegend
         items={means.map((s) => {
           const swatch =
@@ -544,7 +544,7 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
                     ? "Light blue"
                     : "Color";
           return {
-            label: `${swatch} = ${s.label} · ${fmt(s.mean)}`,
+            label: `${swatch} = ${s.label} · average ${fmt(s.mean)} · ${s.count} past days`,
             color: s.color,
             mark: "solid" as const,
           };
@@ -555,7 +555,7 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
           width="100%"
           role="img"
           aria-label={`Four staffing lines over ${days} days. ${chartResult}`}
-        >
+         preserveAspectRatio="none">
           <rect
             x={0}
             y={0}
@@ -581,7 +581,7 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
                   x={padL - 10}
                   y={yy + 4}
                   textAnchor="end"
-                  fontSize="15"
+                  fontSize="24"
                   fill={PLOT_MUTED}
                 >
                   {fmt(v)}
@@ -608,12 +608,12 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
             x={20}
             y={(padT + plotBottom) / 2}
             textAnchor="middle"
-            fontSize="17"
-            fontWeight="700"
+            fontSize="30"
+            fontWeight="800"
             fill={PLOT_INK}
             transform={`rotate(-90 20 ${(padT + plotBottom) / 2})`}
           >
-            Cars fixed by day
+            Cars Fixed That Day
           </text>
 
           {series.map((s) => (
@@ -631,20 +631,82 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
             </path>
           ))}
 
-          {means.map((s) => (
-            <line
-              key={`mean-${s.id}`}
-              x1={padL}
-              y1={y(s.mean)}
-              x2={w - padR}
-              y2={y(s.mean)}
-              stroke={s.color}
-              strokeWidth={3.5}
-              opacity={1}
-            >
-              <title>{`${s.label} mean: ${fmt(s.mean)} ${unit}/day`}</title>
-            </line>
-          ))}
+          {(() => {
+            // Pack labels as close to their lines as readable: sorted top-to-bottom,
+            // each label's top at its line's y-28, pushed down only to keep 58px min gap
+            // (4 lines incl. past-day count). A small color box traces which line it belongs to.
+            const sorted = [...means].sort((a, b) => b.mean - a.mean);
+            const labelYById = new Map<string, number>();
+            let prev = Number.NEGATIVE_INFINITY;
+            for (const s of sorted) {
+              const desired = y(s.mean) - 28;
+              const ly = Math.max(desired, prev + 58, padT + 4);
+              labelYById.set(s.id, ly);
+              prev = ly;
+            }
+            // Shift whole stack up if the bottom block would run past the axis.
+            const lastY = labelYById.get(sorted[sorted.length - 1].id) ?? 0;
+            const overflow = lastY + 46 - (plotBottom - 2);
+            if (overflow > 0) {
+              for (const [k, v] of labelYById) labelYById.set(k, v - overflow);
+            }
+            return means.map((s) => {
+              const ly = labelYById.get(s.id) ?? y(s.mean) - 28;
+              const words = s.label.split(" ");
+              const head = words.slice(0, -1).join(" ") || s.label;
+              const tail = words[words.length - 1] || "";
+              const tx = w - padR + 24;
+              return (
+                <g key={`mean-${s.id}`}>
+                  <line
+                    x1={padL}
+                    y1={y(s.mean)}
+                    x2={w - padR}
+                    y2={y(s.mean)}
+                    stroke={s.color}
+                    strokeWidth={3.5}
+                    opacity={1}
+                  >
+                    <title>{`${s.label} average: ${fmt(s.mean)} ${unit}/day (based on ${s.count} past days)`}</title>
+                  </line>
+                  <circle
+                    cx={w - padR}
+                    cy={y(s.mean)}
+                    r={5}
+                    fill={s.color}
+                    stroke="#ffffff"
+                    strokeWidth={2}
+                  />
+                  <line
+                    x1={w - padR + 5}
+                    y1={y(s.mean)}
+                    x2={w - padR + 9}
+                    y2={ly + 21}
+                    stroke={s.color}
+                    strokeWidth={1.5}
+                    opacity={0.8}
+                  />
+                  <rect x={w - padR + 10} y={ly + 2} width="12" height="12" fill={s.color} stroke="#0a0a0a" strokeWidth="1.5" />
+                  <text
+                    x={tx}
+                    y={ly}
+                    textAnchor="start"
+                    fontSize="12"
+                    fontWeight="800"
+                    fill="#000000"
+                    stroke="#ffffff"
+                    strokeWidth={5}
+                    paintOrder="stroke fill"
+                  >
+                    <tspan x={tx} dy="0">{head}</tspan>
+                    <tspan x={tx} dy="14">{tail}</tspan>
+                    <tspan x={tx} dy="14">average {fmt(s.mean)}</tspan>
+                    <tspan x={tx} dy="14">({s.count} past days)</tspan>
+                  </text>
+                </g>
+              );
+            });
+          })()}
 
           {Array.from({ length: days }, (_, i) => {
             const dayNum = i + 1;
@@ -678,7 +740,7 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
                     x={xx}
                     y={plotBottom + 24}
                     textAnchor="middle"
-                    fontSize="13"
+                    fontSize="21"
                     fontWeight="600"
                     fill={PLOT_MUTED}
                   >
@@ -692,7 +754,7 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
             x={padL + plotW / 2}
             y={plotBottom + 48}
             textAnchor="middle"
-            fontSize="17"
+            fontSize="27"
             fontWeight="700"
             fill={PLOT_INK}
           >
@@ -700,7 +762,8 @@ function FourStaffingLinesChart({ probe }: { probe: CapstoneProbe }) {
           </text>
         </svg>
       </ChartWithLegend>
-      <ChartConclusion result={chartResult} embedded label="Results:" />
+
+      
     </div>
   );
 }
@@ -729,6 +792,18 @@ function historyMeanForSeries(
   return fromDag ?? mean(fallbackValues);
 }
 
+/** How many history (past) days back each staffing average. Shop/Patrick from the series id. */
+function historyCountForSeries(
+  probe: CapstoneProbe,
+  seriesId: string,
+): number {
+  const shop = seriesId.includes("shop-2") ? 2 : 1;
+  const patrick = seriesId.endsWith("-with") ? 1 : 0;
+  return probe.history.filter(
+    (row) => Number(row.shop) === shop && Number(row.patrick) === patrick,
+  ).length;
+}
+
 /** One exclusive-pairing graph: two component lines + bold solid means. */
 function ExclusivePairingLinesChart({
   title,
@@ -752,9 +827,9 @@ function ExclusivePairingLinesChart({
   probe: CapstoneProbe;
 }) {
   const padL = 56;
-  const padR = 28;
+  const padR = 140;
   const padT = 34;
-  const padB = 34;
+  const padB = 58;
   const w = 800;
   const h = 460;
   const plotW = w - padL - padR;
@@ -776,6 +851,7 @@ function ExclusivePairingLinesChart({
   const means = series.map((s) => ({
     ...s,
     mean: historyMeanForSeries(probe, s.id, s.values),
+    count: historyCountForSeries(probe, s.id),
   }));
   const pairMean = means.reduce((a, s) => a + s.mean, 0);
   const pairQuarter = Math.round(pairMean * days);
@@ -789,7 +865,7 @@ function ExclusivePairingLinesChart({
   return (
     <div
       id={anchorId}
-      className="mt-4 rounded-lg capstone-chart p-4 shadow-md"
+      className="mt-4 rounded-lg capstone-chart p-0 shadow-md"
     >
       <ChartTitle>{title}</ChartTitle>
       <ChartWithLegend
@@ -805,7 +881,7 @@ function ExclusivePairingLinesChart({
                     ? "Light blue"
                     : "Color";
           return {
-            label: `${swatch} = ${s.label} · mean ${fmt(s.mean)}`,
+            label: `${swatch} = ${s.label} · average ${fmt(s.mean)} · ${s.count} past days`,
             color: s.color,
             mark: "solid" as const,
           };
@@ -816,7 +892,7 @@ function ExclusivePairingLinesChart({
           width="100%"
           role="img"
           aria-label={`${title}. ${chartResult}`}
-        >
+         preserveAspectRatio="none">
           <rect
             x={0}
             y={0}
@@ -843,7 +919,7 @@ function ExclusivePairingLinesChart({
                   x={padL - 10}
                   y={yy + 4}
                   textAnchor="end"
-                  fontSize="15"
+                  fontSize="24"
                   fill={PLOT_MUTED}
                 >
                   {fmt(v)}
@@ -870,12 +946,12 @@ function ExclusivePairingLinesChart({
             x={20}
             y={(padT + plotBottom) / 2}
             textAnchor="middle"
-            fontSize="17"
-            fontWeight="700"
+            fontSize="30"
+            fontWeight="800"
             fill={PLOT_INK}
             transform={`rotate(-90 20 ${(padT + plotBottom) / 2})`}
           >
-            Cars fixed by day
+            Cars Fixed That Day
           </text>
 
           {series.map((s) => (
@@ -893,20 +969,69 @@ function ExclusivePairingLinesChart({
             </path>
           ))}
 
-          {means.map((s) => (
-            <line
-              key={`mean-${s.id}`}
-              x1={padL}
-              y1={y(s.mean)}
-              x2={w - padR}
-              y2={y(s.mean)}
-              stroke={s.color}
-              strokeWidth={3.5}
-              opacity={1}
-            >
-              <title>{`${s.label} mean: ${fmt(s.mean)} ${unit}/day`}</title>
-            </line>
-          ))}
+          {(() => {
+            const sorted = [...means].sort((a, b) => b.mean - a.mean);
+            const labelYById = new Map<string, number>();
+            let prev = Number.NEGATIVE_INFINITY;
+            for (const s of sorted) {
+              const ly = Math.max(y(s.mean) - 28, prev + 58, padT + 4);
+              labelYById.set(s.id, ly);
+              prev = ly;
+            }
+            const lastY = labelYById.get(sorted[sorted.length - 1].id) ?? 0;
+            const overflow = lastY + 46 - (plotBottom - 2);
+            if (overflow > 0) {
+              for (const [k, v] of labelYById) labelYById.set(k, v - overflow);
+            }
+            return means.map((s) => {
+              const ly = labelYById.get(s.id) ?? y(s.mean) - 28;
+              const words = s.label.split(" ");
+              const head = words.slice(0, -1).join(" ") || s.label;
+              const tail = words[words.length - 1] || "";
+              const tx = w - padR + 24;
+              return (
+                <g key={`mean-${s.id}`}>
+                  <line
+                    x1={padL}
+                    y1={y(s.mean)}
+                    x2={w - padR}
+                    y2={y(s.mean)}
+                    stroke={s.color}
+                    strokeWidth={3.5}
+                    opacity={1}
+                  >
+                    <title>{`${s.label} average: ${fmt(s.mean)} ${unit}/day (based on ${s.count} past days)`}</title>
+                  </line>
+                  <line
+                    x1={w - padR + 5}
+                    y1={y(s.mean)}
+                    x2={w - padR + 9}
+                    y2={ly + 21}
+                    stroke={s.color}
+                    strokeWidth={1.5}
+                    opacity={0.8}
+                  />
+                  <rect x={w - padR + 10} y={ly + 2} width="12" height="12" fill={s.color} stroke="#0a0a0a" strokeWidth="1.5" />
+                  <text
+                    x={tx}
+                    y={ly}
+                    textAnchor="start"
+                    fontSize="12"
+                    fontWeight="800"
+                    fill="#000000"
+                    stroke="#ffffff"
+                    strokeWidth={5}
+                    paintOrder="stroke fill"
+                  >
+                    <tspan x={tx} dy="0">{head}</tspan>
+                    <tspan x={tx} dy="14">{tail}</tspan>
+                    <tspan x={tx} dy="14">average {fmt(s.mean)}</tspan>
+                    <tspan x={tx} dy="14">({s.count} past days)</tspan>
+                  </text>
+                </g>
+              );
+            });
+          })()}
 
           {Array.from({ length: days }, (_, i) => {
             const dayNum = i + 1;
@@ -940,7 +1065,7 @@ function ExclusivePairingLinesChart({
                     x={xx}
                     y={plotBottom + 24}
                     textAnchor="middle"
-                    fontSize="13"
+                    fontSize="21"
                     fontWeight="600"
                     fill={PLOT_MUTED}
                   >
@@ -954,7 +1079,7 @@ function ExclusivePairingLinesChart({
             x={padL + plotW / 2}
             y={plotBottom + 48}
             textAnchor="middle"
-            fontSize="17"
+            fontSize="27"
             fontWeight="700"
             fill={PLOT_INK}
           >
@@ -1007,7 +1132,7 @@ export function CompareAndRecommendChart({
 
   return (
     <div id="shop-compare-recommend">
-      <div className="mt-4 rounded-lg capstone-chart p-4 shadow-md">
+      <div className="mt-4 rounded-lg capstone-chart p-0 shadow-md">
         {answer ? <OptionCompareBoxes probe={probe} answer={answer} /> : null}
       </div>
     </div>
@@ -1028,9 +1153,9 @@ export function RecommendationQuarterChart({
   return (
     <div
       id="recommendation-quarters"
-      className="mt-1 w-full max-w-full rounded border-2 border-[#9ca3af] p-1"
+      className="mt-0 w-full max-w-full rounded-none border-0 bg-white p-0"
     >
-      <div className="grid grid-cols-1 gap-1">
+      <div className="grid grid-cols-2 gap-6">
         <PatrickShopStripChart probe={probe} answer={answer} />
         <FourStaffingLinesChart probe={probe} />
       </div>

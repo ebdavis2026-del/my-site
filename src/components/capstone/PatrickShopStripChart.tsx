@@ -1,4 +1,5 @@
 import {
+  ChartConclusion,
   ChartTitle,
   ChartWithLegend,
 } from "@/components/capstone/ChartResultBanner";
@@ -27,6 +28,10 @@ function outcomeValue(row: Row): number {
   return 0;
 }
 
+function average(values: number[]): number {
+  if (values.length === 0) return 0;
+  return values.reduce((a, b) => a + b, 0) / values.length;
+}
 function median(values: number[]): number {
   if (values.length === 0) return 0;
   const s = [...values].sort((a, b) => a - b);
@@ -57,6 +62,7 @@ type Piece = {
   color: string;
   values: number[];
   median: number;
+  avg: number;
 };
 
 function colorWord(id: Piece["id"]): string {
@@ -113,6 +119,7 @@ function buildPieces(probe: CapstoneProbe): Piece[] {
       color: STAFFING_COLORS[d.id],
       values,
       median: median(values),
+      avg: average(values),
     };
   });
 }
@@ -142,7 +149,7 @@ export function PatrickShopStripChart({
   };
   if (pieces.every((p) => p.values.length === 0)) {
     return (
-      <div className="mt-0 rounded-lg capstone-chart p-1 shadow-md">
+      <div className="mt-0 rounded-lg capstone-chart p-0 shadow-md">
         <ChartTitle>Staffing groups from history</ChartTitle>
         <p className="mt-2 text-sm text-[#64748b]">No history rows to plot.</p>
       </div>
@@ -176,7 +183,7 @@ export function PatrickShopStripChart({
   const groupSummary = pieces
     .map(
       (p) =>
-        `${p.label}: median ${fmt(p.median)} ${unit}/day ` +
+        `${p.label}: median ${fmt(p.median)} average ${fmt(p.avg)} ${unit}/day ` +
         `(${p.values.length} past days)`
     )
     .join(" · ");
@@ -197,14 +204,23 @@ export function PatrickShopStripChart({
       : answer?.action === "shop-1"
         ? "Shop 1"
         : null;
+  const chartResult =
+    `Shop 1 rough quarter (medians) ≈ ${fmtWhole(quarter1)} ${unit} = ` +
+    `${fmt(choice1)}/day × ${periodDays}; ` +
+    `Shop 2 rough quarter (medians) ≈ ${fmtWhole(quarter2)} ${unit} = ` +
+    `${fmt(choice2)}/day × ${periodDays}. ` +
+    (s1Meets && s2Meets
+      ? `Both clear the plan of ${fmtWhole(quota)}. ` +
+        (recommended ? `However, the shortfall rule favors ${recommended}.` : "")
+      : s1Meets
+        ? `Shop 1 meets the quarter plan of ${fmtWhole(quota)}; Shop 2 falls short.`
+        : s2Meets
+          ? `Shop 2 meets the quarter plan of ${fmtWhole(quota)}; Shop 1 falls short.`
+          : `Neither clears the quarter plan of ${fmtWhole(quota)}.`);
   return (
-    <div id="patrick-shop-strip" className="mt-0 rounded-lg capstone-chart p-1 shadow-md">
-      <h3
-        className="mb-4 border-b-4 border-[#0a0a0a] px-2 py-6 text-center text-2xl font-bold sm:text-3xl"
-        style={{ color: "#000000", fontFamily: "Arial, Helvetica, sans-serif" }}
-      >
-        Cars Fixed By Day For Each Shop
-      </h3>
+    <div id="patrick-shop-strip" className="mt-0 rounded-lg capstone-chart p-0 shadow-md">
+      <span className="relative z-10 m-1 w-fit border-2 border-[#15803d] bg-white px-2 py-0.5 text-xs font-extrabold text-[#0f172a]">Exhibit 1</span>
+      <p className="px-3 pb-1 pt-1 text-[15px] font-extrabold leading-tight text-[#0a0a0a]" style={{ textAlign: "center" }}>Cars Fixed by Day — Median and Average</p>
       <ChartWithLegend
         items={[
           ...(["shop-1-with", "shop-2-without", "shop-2-with", "shop-1-without"] as const)
@@ -218,14 +234,19 @@ export function PatrickShopStripChart({
                       "Patrick away",
                     )
                   : p.label
-              } · ${fmt(p.median)}`,
+              } · median ${fmt(p.median)} · average ${fmt(p.avg)}`,
               color: p.color,
               mark: "dot" as const,
             })),
           {
-            label: `Black line = median ${unit} by day for that group`,
+            label: `Black line = median ${unit} by day`,
             color: CAPSTONE.plotInk,
             mark: "solid" as const,
+          },
+          {
+            label: `Orange dashed = average ${unit} by day`,
+            color: "#c2410c",
+            mark: "dashed" as const,
           },
         ]}
       >
@@ -233,7 +254,7 @@ export function PatrickShopStripChart({
           viewBox={`0 0 ${w} ${h}`}
           width="100%"
           height="auto"
-          preserveAspectRatio="xMidYMin meet"
+          preserveAspectRatio="none"
           style={{ display: "block", height: "auto", maxWidth: "100%" }}
           role="img"
           aria-label={`Four staffing groups strip plot. ${groupSummary}.`}
@@ -258,7 +279,7 @@ export function PatrickShopStripChart({
                   x={padL - 10}
                   y={yy + 4}
                   textAnchor="end"
-                  fontSize="12"
+                  fontSize="19"
                   fill={PLOT_MUTED}
                 >
                   {Math.round(v)}
@@ -285,12 +306,12 @@ export function PatrickShopStripChart({
             x={20}
             y={(padT + plotBottom) / 2}
             textAnchor="middle"
-            fontSize="12"
-            fontWeight="700"
+            fontSize="30"
+            fontWeight="800"
             fill={PLOT_INK}
             transform={`rotate(-90 20 ${(padT + plotBottom) / 2})`}
           >
-            {unit} on that day
+            Cars Fixed That Day
           </text>
 
           {pieces.map((piece, ci) => {
@@ -322,6 +343,17 @@ export function PatrickShopStripChart({
                   <g>
                     <line
                       x1={cx - colW * 0.22}
+                      y1={y(piece.avg)}
+                      x2={cx + colW * 0.22}
+                      y2={y(piece.avg)}
+                      stroke="#c2410c"
+                      strokeWidth={3}
+                      strokeDasharray="7 4"
+                    >
+                      <title>{`${piece.label} average: ${fmt(piece.avg)} ${unit}/day`}</title>
+                    </line>
+                    <line
+                      x1={cx - colW * 0.22}
                       y1={y(piece.median)}
                       x2={cx + colW * 0.22}
                       y2={y(piece.median)}
@@ -332,16 +364,17 @@ export function PatrickShopStripChart({
                     </line>
                     <text
                       x={cx}
-                      y={y(piece.median) - 8}
+                      y={y(Math.max(piece.median, piece.avg)) - (ci % 2 === 0 ? 28 : 48)}
                       textAnchor="middle"
-                      fontSize="13"
+                      fontSize="17"
                       fontWeight="800"
                       fill={PLOT_INK}
                       stroke="#ffffff"
                       strokeWidth={4}
                       paintOrder="stroke fill"
                     >
-                      {fmt(piece.median)}/day = median
+                      <tspan x={cx} dy="-0.4em">{fmt(piece.median)} median</tspan>
+                      <tspan x={cx} dy="1em">{fmt(piece.avg)} average</tspan>
                     </text>
                   </g>
                 ) : null}
@@ -350,7 +383,7 @@ export function PatrickShopStripChart({
                   x={cx}
                   y={plotBottom + 20}
                   textAnchor="middle"
-                  fontSize="12"
+                  fontSize="19"
                   fontWeight="700"
                   fill={PLOT_INK}
                 >
@@ -360,7 +393,7 @@ export function PatrickShopStripChart({
                   x={cx}
                   y={plotBottom + 36}
                   textAnchor="middle"
-                  fontSize="11"
+                  fontSize="18"
                   fontWeight="700"
                   fill={PLOT_INK}
                 >
@@ -372,7 +405,7 @@ export function PatrickShopStripChart({
                   x={cx}
                   y={plotBottom + 52}
                   textAnchor="middle"
-                  fontSize="11"
+                  fontSize="18"
                   fill={PLOT_MUTED}
                 >
                   {piece.values.length} past days
@@ -382,6 +415,8 @@ export function PatrickShopStripChart({
           })}
         </svg>
       </ChartWithLegend>
+
+      
     </div>
   );
 }

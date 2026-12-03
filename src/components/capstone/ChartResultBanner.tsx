@@ -165,9 +165,9 @@ function LegendMark({ item }: { item: ChartLegendItem }) {
   if (mark === "dashed") {
     return (
       <span
-        className="mt-1 inline-block h-[2px] w-3 shrink-0"
+        className="mt-1 inline-block h-[2.5px] w-5 shrink-0"
         style={{
-          backgroundImage: `repeating-linear-gradient(90deg, ${item.color} 0 3px, transparent 3px 5px)`,
+          backgroundImage: `repeating-linear-gradient(90deg, ${item.color} 0 4px, transparent 4px 6px)`,
           backgroundColor: "transparent",
         }}
         aria-hidden
@@ -177,7 +177,7 @@ function LegendMark({ item }: { item: ChartLegendItem }) {
   if (mark === "dot") {
     return (
       <span
-        className="mt-0.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+        className="mt-0.5 inline-block h-3 w-3 shrink-0 rounded-full"
         style={{
           background: item.color,
           boxShadow: item.borderColor
@@ -191,7 +191,7 @@ function LegendMark({ item }: { item: ChartLegendItem }) {
   if (mark === "swatch") {
     return (
       <span
-        className="mt-0.5 inline-block h-2.5 w-2.5 shrink-0 rounded-[2px]"
+        className="mt-0.5 inline-block h-3 w-3 shrink-0 rounded-[1px]"
         style={{
           background: item.color,
           border: `1.5px solid ${item.borderColor ?? item.color}`,
@@ -202,7 +202,7 @@ function LegendMark({ item }: { item: ChartLegendItem }) {
   }
   return (
     <span
-      className="mt-1 inline-block h-[3px] w-3 shrink-0 rounded-full"
+      className="mt-1 inline-block h-[3.5px] w-5 shrink-0 rounded-full"
       style={{ background: item.color }}
       aria-hidden
     />
@@ -222,24 +222,24 @@ export function ChartLegend({
     <aside
       className={
         bottom
-          ? "capstone-chart-legend w-full max-w-full self-start rounded px-2.5 py-2"
-          : "capstone-chart-legend w-full shrink-0 rounded px-2.5 py-2 sm:w-[9.5rem]"
+          ? "capstone-chart-legend box-border w-full max-w-full self-stretch rounded-none border-2 border-[#15803d] bg-white px-3 py-2"
+          : "capstone-chart-legend box-border w-full shrink-0 rounded-none border-2 border-[#15803d] bg-white px-3 py-2 sm:w-48"
       }
       aria-label="Chart legend"
     >
-      <p className="border-b border-[#15803d] pb-1 text-[12px] font-black uppercase tracking-[0.16em] text-[#111827]">
+      <p className="border-b-2 border-[#15803d] pb-1 text-[11px] font-black uppercase tracking-[0.16em] text-[#111827]">
         Legend
       </p>
       <ul
         className={
           bottom
-            ? "mt-1.5 flex flex-wrap items-start justify-start gap-x-4 gap-y-1.5"
-            : "mt-1.5 space-y-1.5"
+            ? "mt-2 flex flex-wrap items-start justify-start gap-x-5 gap-y-1.5"
+            : "mt-2 space-y-1.5"
         }
       >
         {items.map((item) => (
           <li key={item.label} className="px-0.5">
-            <span className="flex items-start gap-1.5 text-[12px] leading-snug text-[#111827]">
+            <span className="flex items-start gap-1.5 text-[11px] leading-tight text-[#111827]">
               <LegendMark item={item} />
               <span className="min-w-0 whitespace-pre-line font-medium">
                 {item.label}
@@ -268,16 +268,16 @@ export function ChartWithLegend({
 }) {
   const bottom = legendPlacement === "bottom";
   return (
-    <div className="mt-2 flex flex-col gap-2">
+    <div className="mt-2 flex w-full flex-col gap-2">
       <div
         className={
           bottom
-            ? "flex flex-col items-stretch gap-2"
-            : "flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3"
+            ? "flex w-full flex-col items-stretch gap-2"
+            : "relative flex w-full flex-col items-stretch gap-2"
         }
       >
-        <div className="min-w-0 flex-1">{children}</div>
-        <ChartLegend items={items} placement={legendPlacement} />
+        <div className="w-full min-w-0">{children}</div>
+        <ChartLegend items={items} placement="bottom" />
       </div>
       {recommendedLabel ? (
         <p className="capstone-recommended inline-flex w-fit items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-semibold text-[#111827]">
@@ -343,7 +343,7 @@ export const ChartResultHeader = ChartConclusion;
 /** Short title above a chart SVG: what this chart is for. */
 export function ChartTitle({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mb-3 whitespace-pre-line border-b-4 border-[#0a0a0a] bg-transparent px-1 py-2 text-lg font-extrabold tracking-[0.01em] !text-[#0a0a0a] sm:text-xl">
+    <h3 className="mb-3 whitespace-pre-line border-b-4 border-[#0a0a0a] bg-transparent px-1 py-2 text-base font-extrabold tracking-[0.01em] !text-[#0a0a0a] sm:text-lg">
       {children}
     </h3>
   );

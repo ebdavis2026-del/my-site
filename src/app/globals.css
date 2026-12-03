@@ -104,6 +104,13 @@ body {
   font-weight: 800;
 }
 
+/* Report body + footnote text: only headings are bold, body stays regular. */
+main.floral-shade-light article p,
+main.floral-shade-light .capstone-chart ol li,
+main.floral-shade-light .capstone-chart ol li > span {
+  font-weight: 400 !important;
+}
+
 /* Trial: soft grey wash. */
 .floral-shade-grey {
   background: linear-gradient(
@@ -127,7 +134,7 @@ body {
 
 /* Chart cards: light packet look (beige ground, dark ink). */
 :root {
-  --capstone-chart-bg: transparent;
+  --capstone-chart-bg: #ffffff;
   --capstone-legend-bg: #dcfce7;
   --capstone-legend-ink: #111827;
   --capstone-chart-ink: #0a0a0a;
@@ -150,10 +157,12 @@ body {
   position: relative;
   overflow: hidden;
   color: var(--capstone-chart-ink);
-  background-color: var(--capstone-chart-bg);
+  background-color: #ffffff;
   background-image: none;
-  /* No outer frame — graph and legend sit directly on the page. */
-  border: none;
+  /* Graph frame matches the legend: white rectangle, green border, square corners. */
+  border: 2px solid var(--capstone-recommended);
+  border-radius: 0 !important;
+  box-sizing: border-box;
   box-shadow: none;
 }
 
@@ -203,16 +212,18 @@ main.floral-shade-light .capstone-chart > .mt-3 {
   margin-top: 12px !important;
 }
 
-/* Histograms: narrow legend, conclusion directly under the graph. */
+/* Histograms: legend is a rectangle the width of the chart, directly under the graph. */
 #histograms .capstone-chart-legend {
-  width: 96px !important;
-  min-width: 96px !important;
-  max-width: 96px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+  box-sizing: border-box;
 }
 #histograms .capstone-chart-legend p,
 #histograms .capstone-chart-legend li,
 #histograms .capstone-chart-legend span {
-  font-size: 10px !important;
+  font-size: 11px !important;
 }
 /* Histogram + all graphs: conclusion sits right under the svg (no gap). */
 main.floral-shade-light .capstone-chart > div.mt-4 {
@@ -249,11 +260,13 @@ main.floral-shade-light .capstone-chart > div.mt-4 {
 #causal-story .capstone-chart {
   overflow-x: auto;
 }
-/* Narrow legend so the DAG can be a little bigger, still within the page. */
+/* Legend is a rectangle the width of the chart, directly under the graph. */
 #causal-story .capstone-chart-legend {
-  width: 112px !important;
-  min-width: 112px !important;
-  max-width: 112px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+  box-sizing: border-box;
 }
 #causal-story .capstone-chart-legend p,
 #causal-story .capstone-chart-legend li,
@@ -262,6 +275,9 @@ main.floral-shade-light .capstone-chart > div.mt-4 {
 }
 
 /* Cars Fixed By Day: same treatment as Causal Story — left aligned, fits standard 8.5x11.5 page, legend right but narrower, graph bigger within page. */
+#cars-fixed .capstone-chart > p {
+  text-align: center !important;
+}
 #cars-fixed,
 #cars-fixed p,
 #cars-fixed li,
@@ -283,14 +299,24 @@ main.floral-shade-light .capstone-chart > div.mt-4 {
 #cars-fixed .capstone-chart {
   overflow-x: auto;
 }
-#cars-fixed .capstone-chart-legend {
-  width: 112px !important;
-  min-width: 112px !important;
-  max-width: 112px !important;
+#cars-fixed .capstone-chart-legend,
+#history-charts .capstone-chart-legend,
+#exclusive-pair-lines .capstone-chart-legend {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+  box-sizing: border-box;
 }
 #cars-fixed .capstone-chart-legend p,
 #cars-fixed .capstone-chart-legend li,
-#cars-fixed .capstone-chart-legend span {
+#cars-fixed .capstone-chart-legend span,
+#history-charts .capstone-chart-legend p,
+#history-charts .capstone-chart-legend li,
+#history-charts .capstone-chart-legend span,
+#exclusive-pair-lines .capstone-chart-legend p,
+#exclusive-pair-lines .capstone-chart-legend li,
+#exclusive-pair-lines .capstone-chart-legend span {
   font-size: 11px !important;
 }
 
@@ -401,8 +427,12 @@ main.floral-shade-light .capstone-chart svg[width="100%"] {
 /* CapstonePlotPanel uses --capstone-chart-bg (#e9e7e3). */
 
 .capstone-chart-legend {
-  background-color: transparent !important;
-  border: 2.5px solid var(--capstone-recommended);
+  background-color: #ffffff !important;
+  border: 2px solid var(--capstone-recommended);
+  border-radius: 0 !important;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   color: var(--capstone-legend-ink);
 }
 
@@ -1126,4 +1156,104 @@ h3 {
   line-height: 1.15;
   letter-spacing: -0.015em;
   text-wrap: balance;
+}
+
+/* Exhibits 4 & 5: stretch green boxes to the row height (like Exhibit 2) so bottom
+   lines align; gap below the legend is left as white space inside the box. */
+main .grid > * {
+  display: flex;
+  flex-direction: column;
+}
+main .capstone-chart {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Exhibits 1-5 fill their side-by-side halves (histogram = same size as the graph above it). */
+#histograms .capstone-chart svg[width="100%"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#cars-fixed .capstone-chart svg[width="100%"],
+#history-charts svg[width="100%"],
+#exclusive-pair-lines svg[width="100%"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Whole page as one rectangle in the same format as the graphs/legends:
+   white background, green border, square corners. */
+main.floral-shade-light {
+  background: #ffffff !important;
+  border: 2px solid var(--capstone-recommended) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Graphs in the same format: white rectangle, green border, square corners. */
+.capstone-chart {
+  background-color: #ffffff !important;
+  border: 2px solid var(--capstone-recommended) !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* One-page print: Letter, no site chrome, DAG smaller so the whole
+   report fits one sheet, everything else compact but still readable. */
+@page {
+  size: Letter portrait;
+  margin: 0.25in;
+}
+
+@media print {
+  header,
+  footer,
+  body > div[aria-hidden="true"] {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body > div.flex-1 {
+    padding: 0 !important;
+  }
+  main.floral-shade-light {
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 4px 6px !important;
+    background: #ffffff !important;
+    border: 2px solid var(--capstone-recommended) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    /* Zoom to fit one Letter page at natural graph sizes. */
+    zoom: 0.34;
+  }
+  /* Graphs fill white squares at natural aspect (same width, similar height). */
+  #cars-fixed .capstone-chart svg[width="100%"],
+  #history-charts svg[width="100%"],
+  #exclusive-pair-lines svg[width="100%"],
+  #histograms .capstone-chart svg[width="100%"],
+  main.floral-shade-light .capstone-chart svg[width="100%"] {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .capstone-chart {
+    padding: 0 !important;
+    break-inside: avoid !important;
+  }
+  section {
+    break-inside: avoid !important;
+  }
 }

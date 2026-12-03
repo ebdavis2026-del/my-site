@@ -1,8 +1,8 @@
-const EDGE = 16;
-/** DAGs: keep the whole graph inside the framed panel. */
-const DAG_PAD = 16;
-/** Plot frame: moved in a little from the chart edge. */
-const TOP = 8;
+const EDGE = 0;
+/** DAGs: graph fills the white square edge-to-edge. */
+const DAG_PAD = 0;
+/** Plot frame: flush to the chart edge so the graph fits the white square. */
+const TOP = 0;
 
 /**
  * Shared reading panel for every SVG chart in the capstone packet.

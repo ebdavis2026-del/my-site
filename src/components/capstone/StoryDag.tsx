@@ -349,13 +349,9 @@ export function StoryDag({
   return (
     <div
       id="causal-story-dag"
-      className="capstone-dag mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-4 shadow-md"
+      className="capstone-dag mt-3 scroll-mt-8 overflow-x-auto rounded-lg capstone-chart p-0 shadow-md"
     >
-      <ChartTitle>
-        Causal story — Patrick works at one shop but not the other. Dag shows
-        how this affects car repairs and the shared quota that is met or not
-        met.
-      </ChartTitle>
+      <span className="relative z-10 m-1 w-fit border-2 border-[#15803d] bg-white px-2 py-0.5 text-xs font-extrabold text-[#0f172a]">Exhibit 6</span>
       <ChartWithLegend
         legendPlacement="right"
         items={[
@@ -619,25 +615,6 @@ export function StoryDag({
         </div>
       </ChartWithLegend>
 
-      <ol className="mt-4 list-decimal space-y-1 pl-6 text-base text-[#0f172a]">
-        {nodes.map((n) => {
-          return (
-            <li key={n.id}>{n.plain}</li>
-          );
-        })}
-      </ol>
-
-      <p className="mt-3 max-w-prose text-base text-[#0f172a]">
-        Boxes 10 and 11 are each shop choice&apos;s path to the same quota.
-        Boxes 12 and 13 are shared: Quota met and Quota not met (the limit is
-        the same either way). Only one choice-path can be the real quarter. The
-        conclusion is not &quot;Shop 1 alone vs Shop 2 alone.&quot; It is which
-        exclusive Scenario is safer against the {fmtN(quota)} floor across the
-        simulated runs because Patrick can only be at one shop at a time and
-        the other shop is dependent on whether he is present or not. From the
-        analysis, the <strong>{choiceLabel} choice</strong> is safer than the{" "}
-        <strong>{otherLabel} choice</strong>.
-      </p>
     </div>
   );
 }

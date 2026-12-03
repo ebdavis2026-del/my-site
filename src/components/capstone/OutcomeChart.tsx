@@ -86,11 +86,9 @@ export function OutcomeChart({
   return (
     <div
       data-capstone="outcome-chart"
-      className="mt-0 overflow-x-auto rounded-lg capstone-chart p-1 shadow-md"
+      className="mt-3 overflow-x-auto rounded-lg capstone-chart p-0 shadow-md"
     >
-      <ChartTitle>
-        Outcome histograms — simulated quarter totals for each exclusive choice
-      </ChartTitle>
+      <span className="relative z-10 m-1 w-fit border-2 border-[#15803d] bg-white px-2 py-0.5 text-xs font-extrabold text-[#0f172a]">Exhibit 5</span>
       <ChartWithLegend
         items={[
           ...options.map((o) => ({
@@ -116,7 +114,7 @@ export function OutcomeChart({
         viewBox={`0 0 ${w} ${h}`}
         width="100%"
         height="auto"
-        preserveAspectRatio="xMidYMin meet"
+        preserveAspectRatio="none"
         style={{ display: "block", height: "auto", maxWidth: "100%" }}
         role="img"
         aria-label={`Histograms of ${all.length / options.length} simulated results per option, with shortfall floor at ${fmt(limit)} ${unit}`}
@@ -135,11 +133,15 @@ export function OutcomeChart({
           strokeDasharray="5 4"
         />
         <text
-          x={Math.min(limitX + 6, w - padR - 4)}
+          x={w - padR}
           y={padT - 12}
+          textAnchor="end"
           fontSize="15"
           fill={CAPSTONE.need}
           fontWeight="800"
+          stroke="#ffffff"
+          strokeWidth={4}
+          paintOrder="stroke fill"
         >
           need {fmt(limit)} {unit}
         </text>
@@ -166,7 +168,7 @@ export function OutcomeChart({
               <text
                 x={padL}
                 y={top - 6}
-                fontSize="16"
+                fontSize="19"
                 fill={opt.color}
                 fontWeight="800"
               >
@@ -237,11 +239,8 @@ export function OutcomeChart({
         })}
       </svg>
       </ChartWithLegend>
-      <ChartConclusion
-        label="Conclusion:"
-        result={histogramConclusion}
-        embedded
-      />
+
+      
     </div>
   );
 }
